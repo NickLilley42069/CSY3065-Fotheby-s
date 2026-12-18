@@ -5,3 +5,5 @@ RUN docker-php-ext-install mysqli pdo pdo_mysql
 WORKDIR /var/www/html
 
 COPY . /var/www/html/
+
+RUN echo "DirectoryIndex index.html.php index.php index.html" >> /etc/apache2/apache2.conf

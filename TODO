@@ -1,0 +1,33 @@
+General
+- repo
+- dockerfile for running the environment locally
+- Frontend
+- Folder structure
+- File navigation
+
+Admin
+- Admin index page
+- Create Auction page
+- Update auction
+- Add items to auction
+- Update items
+- View attendance bookings
+
+Customer
+- Homepage
+- View upcoming auctions
+- Explore auction catalogue
+- Search and Filter items
+- View item details
+- Book Auction attendance
+
+Database
+- ERD
+- Database Schema
+- Database Connection
+- Sample Data
+
+Security
+- Admin authentication
+- Login Authorisation
+- Input validation
