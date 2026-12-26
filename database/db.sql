@@ -38,13 +38,6 @@ CREATE TABLE IF NOT EXISTS Category (
     categoryName VARCHAR(100) NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS ClientType (
-    clientTypeId INT AUTO_INCREMENT PRIMARY KEY,
-    isBuyer BOOLEAN NOT NULL DEFAULT FALSE,
-    isSeller BOOLEAN NOT NULL DEFAULT FALSE,
-    UNIQUE (isBuyer, isSeller)
-);
-
 CREATE TABLE IF NOT EXISTS Admin (
     adminId INT  AUTO_INCREMENT PRIMARY KEY,
     firstName VARCHAR(100) NOT NULL,
@@ -57,27 +50,9 @@ CREATE TABLE IF NOT EXISTS Admin (
 
 CREATE TABLE IF NOT EXISTS Client (
     clientId INT  AUTO_INCREMENT PRIMARY KEY,
-    clientReference VARCHAR(50) NOT NULL UNIQUE,
     clientTitle VARCHAR(20),
     clientFirstName VARCHAR(100) NOT NULL,
-    clientLastName VARCHAR(100) NOT NULL,
-    addressId INT  NOT NULL,
-    clientTypeId INT  NOT NULL,
-    displayName VARCHAR(100) NOT NULL,
-    passwordHash VARCHAR(255) NOT NULL,
-    FOREIGN KEY (addressId) REFERENCES AddressType(addressId),
-    FOREIGN KEY (clientTypeId) REFERENCES ClientType(clientTypeId)
-);
-
-CREATE TABLE IF NOT EXISTS ClientStatus (
-    clientStatusId INT AUTO_INCREMENT PRIMARY KEY,
-    clientId INT  NOT NULL UNIQUE,
-    buyerApproved BOOLEAN NOT NULL DEFAULT FALSE,
-    sellerApproved BOOLEAN NOT NULL DEFAULT FALSE,
-    identityVerified BOOLEAN NOT NULL DEFAULT FALSE,
-    registrationDate DATE NOT NULL,
-    accountStatus VARCHAR(50) NOT NULL,
-    FOREIGN KEY (clientId) REFERENCES Client(clientId)
+    clientLastName VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS Auction (

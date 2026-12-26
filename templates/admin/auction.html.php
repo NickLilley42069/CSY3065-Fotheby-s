@@ -86,7 +86,9 @@ startTemplate();
         </div>
 
     <?php endforeach; ?>
-
+    <a href="auctionBookings.html.php?id=<?= $auction['auctionId'] ?>">
+        View Bookings
+    </a>
 </section>
 
 <?php

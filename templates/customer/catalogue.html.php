@@ -83,6 +83,10 @@ startTemplate();
 
     <?php endforeach; ?>
 
+    <a href="booking.html.php?id=<?= $auction['auctionId'] ?>">
+    Book Attendance
+</a>
+
 <?php
 endTemplate("Catalogue");
 ?>
