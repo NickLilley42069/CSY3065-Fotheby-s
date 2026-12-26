@@ -9,7 +9,7 @@ startTemplate();
     <p>Auction/item list</p>
     <a href="auctions.html.php">Auctions</a>
     <a href="catalogue.html.php">Catalogue</a>
-    <p>contact/about</p>
+    <p>Contact/About</p>
     <a href="contact.html.php">Contact</a>
     <a href="aboutUs.html.php">about Us</a>
     <p>item specific</p>
@@ -24,7 +24,7 @@ startTemplate();
 
 <!-- Image carousel of Fotheby's or recent auction events -->
 <!--<img src="/assets/images/houseOfCommons.png" height="500px" width="750px">
-<img src="/assets/images/watchType.png" height="500px" width="750px">
+<img src="/assets/images/watchType.png" height="500px" width="750px"> 
 <img src="/assets/images/kaws.png" height="500px" width="750px"> -->
 <img src="/assets/images/JacobMajestic.png" height="500px" width="750px">
 
