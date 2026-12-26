@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS Item (
     itemProvenance TEXT,
     itemAuthenticity TEXT,
     FOREIGN KEY (categoryId) REFERENCES Category(categoryId),
-    FOREIGN KEY (clientId) REFERENCES Client(clientId),
+    FOREIGN KEY (clientId) REFERENCES Client(clientId)
 ); 
 
 CREATE TABLE IF NOT EXISTS ItemMetrics (

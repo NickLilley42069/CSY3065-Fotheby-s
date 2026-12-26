@@ -21,7 +21,7 @@ services:
       ##The line below links to the db.sql file
       - ./database/db.sql:/docker-entrypoint-initdb.d/01-db.sql:ro
       ##the line below links to the seed file
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/data.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
