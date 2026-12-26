@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: fothebys
+      MYSQL_USER: fothebys_user
+      MYSQL_PASSWORD: development_password
+    volumes:
+      - database_data:/var/lib/mysql
+      ##The line below links to the db.sql file
+      - ./database/db.sql:/docker-entrypoint-initdb.d/01-db.sql:ro
+      ##the line below links to the seed file
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database_data:
