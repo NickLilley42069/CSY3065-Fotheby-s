@@ -21,77 +21,149 @@ startTemplate();
     <a href="../login.html.php">login</a>
 </nav>
 
-<?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
+<?php if (!empty($auction['auctionId'])): ?>
+    <h1>Edit Auction</h1>
+<?php else: ?>
+    <h1>Create Auction</h1>
+<?php endif; ?>
 
+<?php if (($_GET['success'] ?? '') === '1'): ?>
     <div class="successMessage">
-        Your enquiry has been submitted successfully.
-        A member of our team will be in contact shortly.
+        Auction successfully created!
     </div>
+<?php endif; ?>
 
+<?php if (($_GET['updated'] ?? '') === '1'): ?>
+    <div class="successMessage">
+        Auction successfully updated!
+    </div>
 <?php endif; ?>
 
 <form action="/php/auction/configAuction.php" method="POST">
-<!-- -->
+
+    <!-- Identify the auction being edited -->
+    <input type="hidden" name="auctionId"
+        value="<?= htmlspecialchars($auction['auctionId']) ?>">
+
+    <!-- Auction Name -->
     <label>Auction Name</label>
-        <input type="text" name="auctionName" required>
+    <input type="text" name="auctionName"
+        value="<?= htmlspecialchars($auction['auctionName']) ?>"
+        required>
 
+    <!-- Auction Description -->
     <label>Auction Description</label>
-        <textarea name="auctionDescription" required></textarea>
+    <textarea name="auctionDescription" required><?= htmlspecialchars($auction['auctionDescription']) ?></textarea>
 
-    <!--Drop down to decide categories OR an other box that will be optional to choose a new category-->
-      <label>Item Category</label>
+    <!-- Category -->
+    <label>Item Category</label>
     <select name="categoryId" required>
         <option value="">Select a category</option>
+
         <?php foreach ($categories as $category): ?>
-            <option value="<?= $category['categoryId'] ?>">
+            <option value="<?= $category['categoryId'] ?>"
+                <?= $auction['categoryId'] == $category['categoryId'] ? 'selected' : '' ?>>
+
                 <?= htmlspecialchars($category['categoryName']) ?>
+
             </option>
         <?php endforeach; ?>
     </select>
 
+    <!-- Auction Type -->
     <label>Auction Type</label>
     <select name="auctionTypeId" required>
         <option value="">Select an auction type</option>
+
         <?php foreach ($auctionTypes as $auctionType): ?>
-            <option value="<?= $auctionType['auctionTypeId'] ?>">
+            <option value="<?= $auctionType['auctionTypeId'] ?>"
+                <?= $auction['auctionTypeId'] == $auctionType['auctionTypeId'] ? 'selected' : '' ?>>
+
                 <?= htmlspecialchars($auctionType['typeName']) ?>
+
             </option>
         <?php endforeach; ?>
     </select>
 
+    <!-- Branch -->
     <label>Branch</label>
     <select name="branchId" required>
         <option value="">Select a branch</option>
+
         <?php foreach ($branches as $branch): ?>
-            <option value="<?= $branch['branchId'] ?>">
+            <option value="<?= $branch['branchId'] ?>"
+                <?= $auction['branchId'] == $branch['branchId'] ? 'selected' : '' ?>>
+
                 <?= htmlspecialchars($branch['branchName']) ?>
+
             </option>
         <?php endforeach; ?>
     </select>
 
+    <!-- Session -->
     <label>Auction Session</label>
     <select name="sessionTypeId" required>
         <option value="">Select a session</option>
+
         <?php foreach ($sessions as $session): ?>
-            <option value="<?= $session['sessionTypeId'] ?>">
+            <option value="<?= $session['sessionTypeId'] ?>"
+                <?= $auction['sessionTypeId'] == $session['sessionTypeId'] ? 'selected' : '' ?>>
+
                 <?= htmlspecialchars($session['sessionName']) ?>
+
             </option>
         <?php endforeach; ?>
-        
-    <label>Auction Date</label>
-        <input type="date" name="auctionDate" required>
-
-    <label>Auction Status</label>
-    <select name="auctionStatus" required>
-        <option value="Draft">Draft</option>
-        <option value="Published">Published</option>
-        <option value="Completed">Completed</option>
-        <option value="Cancelled">Cancelled</option>
     </select>
 
-    <input type="submit" value="submit">
+    <!-- Auction Date -->
+    <label>Auction Date</label>
+    <input type="date" name="auctionDate"
+        value="<?= htmlspecialchars($auction['auctionDate']) ?>"
+        required>
+
+    <!-- Auction Status -->
+    <label>Auction Status</label>
+    <select name="auctionStatus" required>
+
+        <option value="">Select a status</option>
+
+        <option value="Published"
+            <?= $auction['auctionStatus'] === 'Published' ? 'selected' : '' ?>>
+            Published
+        </option>
+
+        <option value="Completed"
+            <?= $auction['auctionStatus'] === 'Completed' ? 'selected' : '' ?>>
+            Completed
+        </option>
+
+        <option value="Cancelled"
+            <?= $auction['auctionStatus'] === 'Cancelled' ? 'selected' : '' ?>>
+            Cancelled
+        </option>
+
+    </select>
+
+    <!-- Change the button depending on the operation -->
+    <?php if (!empty($auction['auctionId'])): ?>
+
+        <input type="submit" value="Update Auction">
+
+        <a href="auction.html.php?id=<?= $auction['auctionId'] ?>">
+            Cancel
+        </a>
+
+    <?php else: ?>
+
+        <input type="submit" value="Create Auction">
+
+    <?php endif; ?>
+
 </form>
 
+<?php
+endTemplate("Auction Configuration");
+?>
 
 <?php
 endTemplate("Auction Configuration");

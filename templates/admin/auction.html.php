@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/includes/templateHelper.php";
+require_once __DIR__ . "/../../php/auction/assignLot.php";
 
 startTemplate();
 ?>
@@ -23,8 +24,69 @@ startTemplate();
 <!--I want to make it appear as a list so the admin can click on it to view it and it opens in a view page BUT then on that view page, I -->
 <h1>Auctions</h1>
 
-<section>
-    
+<h1><?= htmlspecialchars($auction['auctionName']) ?></h1>
+
+<section class="auctionDetails">
+
+    <p><?= htmlspecialchars($auction['auctionDescription']) ?></p>
+
+    <p>Category: <?= htmlspecialchars($auction['categoryName']) ?></p>
+
+    <p>Type: <?= htmlspecialchars($auction['typeName']) ?></p>
+
+    <p>Location: <?= htmlspecialchars($auction['branchName']) ?></p>
+
+    <p>Date: <?= htmlspecialchars($auction['auctionDate']) ?></p>
+
+    <p>Session: <?= htmlspecialchars($auction['sessionName']) ?></p>
+
+    <p>Time: <?= htmlspecialchars($auction['startTime']) ?>
+        - <?= htmlspecialchars($auction['endTime']) ?></p>
+
+    <p>Status: <?= htmlspecialchars($auction['auctionStatus']) ?></p>
+
+    <a href="auctionConfig.html.php?id=<?= $auction['auctionId'] ?>">
+        Edit Auction
+    </a>
+
+    <a href="manageAuctions.html.php">Back to Auctions</a>
+
+</section>
+
+<section class="auctionLots">
+
+    <h2>Auction Lots</h2>
+
+    <?php if (empty($lots)): ?>
+        <p>No lots have been assigned to this auction.</p>
+    <?php endif; ?>
+
+    <?php foreach ($lots as $lot): ?>
+
+        <div class="lotCard">
+
+            <h3>Lot <?= htmlspecialchars($lot['lotNumber']) ?></h3>
+
+            <p><?= htmlspecialchars($lot['itemTitle']) ?></p>
+
+            <p>Artist: <?= htmlspecialchars($lot['artistName'] ?? '') ?></p>
+
+            <p>Lower Estimate: £<?= htmlspecialchars($lot['lowerEstimate']) ?></p>
+
+            <p>Upper Estimate: £<?= htmlspecialchars($lot['upperEstimate']) ?></p>
+
+            <p>Reserve Price: £<?= htmlspecialchars($lot['reservePrice'] ?? '') ?></p>
+
+            <p>Status: <?= htmlspecialchars($lot['lotStatus']) ?></p>
+
+            <a href="item.html.php?id=<?= $lot['itemId'] ?>">
+                View Item
+            </a>
+
+        </div>
+
+    <?php endforeach; ?>
+
 </section>
 
 <?php
