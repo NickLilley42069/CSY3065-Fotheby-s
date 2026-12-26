@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../database/dbConnect.php';
+require_once __DIR__ . '/../../database/dbConnect.php';
 
 // Retrieve all seller enquiries
 $sql = "SELECT

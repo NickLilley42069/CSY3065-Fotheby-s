@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/includes/templateHelper.php";
-require_once __DIR__ . "../../../php/sellerEnquiry.php";
+require_once __DIR__ . "../../../php/enquiries/sellerEnquiry.php";
 
 startTemplate();
 ?>
@@ -23,7 +23,16 @@ startTemplate();
 
 <h1>Sell with Us</h1>
 
-<form action="../../php/sellerEnquiry.php" method="POST">
+<?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
+
+    <div class="successMessage">
+        Your enquiry has been submitted successfully.
+        A member of our team will be in contact shortly.
+    </div>
+
+<?php endif; ?>
+
+<form action="../../php/enquiries/sellerEnquiry.php" method="POST">
 
     <h2>Personal Details</h2>
 

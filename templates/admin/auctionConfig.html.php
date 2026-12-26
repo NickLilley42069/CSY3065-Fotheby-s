@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/includes/templateHelper.php";
+require_once __DIR__ . "/../../php/auction/configAuction.php";
 
 startTemplate();
 ?>
@@ -20,20 +21,74 @@ startTemplate();
     <a href="../login.html.php">login</a>
 </nav>
 
-<!--This will be a dual-sided page WHERE if this is an editted auction, it will be selected via id's and prefill the boxes but if its not, it will be blank -->
+<?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
 
-<form action="/auctionConfig.php" method="post">
+    <div class="successMessage">
+        Your enquiry has been submitted successfully.
+        A member of our team will be in contact shortly.
+    </div>
+
+<?php endif; ?>
+
+<form action="/php/auction/configAuction.php" method="POST">
 <!-- -->
-    <label for="auctionName">Auction Name</label>
-        <input type="text" name="auctionName" id="auctionName">
+    <label>Auction Name</label>
+        <input type="text" name="auctionName" required>
+
+    <label>Auction Description</label>
+        <textarea name="auctionDescription" required></textarea>
+
     <!--Drop down to decide categories OR an other box that will be optional to choose a new category-->
-    <label for="auctionCategory">Category</label>
-        <select name="auctionName">
-            <option value="1">Category One</option>
-            <option value="2">Category Two</option>
-            <option value="3">Category Three</option>
-            <option value="4">Category Four</option>
-        </select>
+      <label>Item Category</label>
+    <select name="categoryId" required>
+        <option value="">Select a category</option>
+        <?php foreach ($categories as $category): ?>
+            <option value="<?= $category['categoryId'] ?>">
+                <?= htmlspecialchars($category['categoryName']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Auction Type</label>
+    <select name="auctionTypeId" required>
+        <option value="">Select an auction type</option>
+        <?php foreach ($auctionTypes as $auctionType): ?>
+            <option value="<?= $auctionType['auctionTypeId'] ?>">
+                <?= htmlspecialchars($auctionType['typeName']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Branch</label>
+    <select name="branchId" required>
+        <option value="">Select a branch</option>
+        <?php foreach ($branches as $branch): ?>
+            <option value="<?= $branch['branchId'] ?>">
+                <?= htmlspecialchars($branch['branchName']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Auction Session</label>
+    <select name="sessionTypeId" required>
+        <option value="">Select a session</option>
+        <?php foreach ($sessions as $session): ?>
+            <option value="<?= $session['sessionTypeId'] ?>">
+                <?= htmlspecialchars($session['sessionName']) ?>
+            </option>
+        <?php endforeach; ?>
+        
+    <label>Auction Date</label>
+        <input type="date" name="auctionDate" required>
+
+    <label>Auction Status</label>
+    <select name="auctionStatus" required>
+        <option value="Draft">Draft</option>
+        <option value="Published">Published</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+    </select>
+
     <input type="submit" value="submit">
 </form>
 

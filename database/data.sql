@@ -18,3 +18,24 @@ VALUES
     (FALSE, TRUE),
     (TRUE, TRUE);
 
+INSERT INTO AddressType (address, city, country, postcode)
+VALUES
+    ('TBC', 'London', 'United Kingdom', 'TBC'),
+    ('TBC', 'Paris', 'France', 'TBC'),
+    ('TBC', 'New York', 'United States', 'TBC');
+
+INSERT INTO Branch (branchName, addressId, attendanceCapacity)
+VALUES
+    ('London', 1, 800),
+    ('Paris', 2, 750),
+    ('New York', 3, 700);
+
+INSERT INTO AuctionType (
+    typeName,
+    minimumValue,
+    maximumValue,
+    minimumLots,
+    maximumLots
+)
+VALUES
+    ('Standard Auction', 20000, NULL, 1, 90);

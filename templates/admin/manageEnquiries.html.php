@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/includes/templateHelper.php';
-require_once __DIR__ . '/../../php/manageEnquiry.php';
+require_once __DIR__ . '/../../php/enquiries/manageEnquiry.php';
 
 startTemplate();
 ?>
@@ -18,6 +18,7 @@ startTemplate();
             <th>Estimated Value</th>
             <th>Submission Date</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
 
@@ -44,6 +45,12 @@ startTemplate();
                 <td><?= htmlspecialchars($enquiry['submissionDate']) ?></td>
 
                 <td><?= htmlspecialchars($enquiry['enquiryStatus']) ?></td>
+
+                <td>
+                    <a href="enquiry.html.php?id=<?= $enquiry['enquiryId'] ?>">
+                        View Enquiry
+                    </a>
+                </td>
             </tr>
         <?php endforeach; ?>
     </tbody>

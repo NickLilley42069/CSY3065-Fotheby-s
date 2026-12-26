@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../database/dbConnect.php';
+require_once __DIR__ . '/../../database/dbConnect.php';
 
 // Retrieve all item categories from the database
 $sql = "SELECT categoryId, categoryName
@@ -100,7 +100,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Commit both insertions
         $pdo->commit();
 
-        echo "Enquiry submitted successfully!";
+        // Redirect customer back to the enquiry form
+        header("Location: /templates/customer/sellWithUs.html.php?success=1");
+        exit;
 
     } catch (PDOException $e) {
 
