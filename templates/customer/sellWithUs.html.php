@@ -23,19 +23,54 @@ startTemplate();
 
 <h1>Sell with Us</h1>
 
-<label for="categoryId">Item Category</label>
+<form action="../../php/sellerEnquiry.php" method="POST">
 
-<select name="categoryId" id="categoryId" required>
-    <option value="">Select a category</option>
+    <h2>Personal Details</h2>
 
-    <?php foreach ($categories as $category): ?>
-        <option value="<?= $category['categoryId'] ?>">
-            <?= htmlspecialchars($category['categoryName']) ?>
-        </option>
-    <?php endforeach; ?>
+    <label>First Name</label>
+    <input type="text" name="sellerFirstName" required>
 
-</select>
+    <label>Last Name</label>
+    <input type="text" name="sellerLastName" required>
+
+    <label>Email Address</label>
+    <input type="email" name="email" required>
+
+    <label>Telephone Number</label>
+    <input type="tel" name="phoneNumber">
+
+    <h2>Item Details</h2>
+
+    <label>Item Name</label>
+    <input type="text" name="itemName" required>
+
+    <label>Artist Name</label>
+    <input type="text" name="artistName">
+
+    <label>Item Category</label>
+    <select name="categoryId" required>
+        <option value="">Select a category</option>
+
+        <?php foreach ($categories as $category): ?>
+            <option value="<?= $category['categoryId'] ?>">
+                <?= htmlspecialchars($category['categoryName']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Item Description</label>
+    <textarea name="itemDescription" required></textarea>
+
+    <label>Item Provenance</label>
+    <textarea name="itemProvenance"></textarea>
+
+    <label>Estimated Value (£)</label>
+    <input type="number" name="estimatedValue" min="0" step="0.01">
+
+    <button type="submit">Submit Enquiry</button>
+
+</form>
 
 <?php
-endTemplate("Home");
+endTemplate("Sell With Us");
 ?>
