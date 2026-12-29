@@ -7,6 +7,8 @@ startTemplate();
 
 ?>
 
+
+
 <h1>Auction Bookings</h1>
 
 <h2><?= htmlspecialchars($auction['auctionName']) ?></h2>
@@ -45,7 +47,10 @@ startTemplate();
                 <?= htmlspecialchars($booking['clientFirstName']) ?>
                 <?= htmlspecialchars($booking['clientLastName']) ?>
             </p>
-
+            <p>
+                Requested Catalogue:
+                <?= (int)$booking['catalogueBool'] === 1 ? 'Yes' : 'No' ?>
+            </p>
             <p>
                 Email:
                 <?= htmlspecialchars($booking['email'] ?? 'Not provided') ?>

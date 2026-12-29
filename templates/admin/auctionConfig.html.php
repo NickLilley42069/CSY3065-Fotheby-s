@@ -6,6 +6,8 @@ startTemplate();
 ?>
 
 
+
+
 <?php if (!empty($auction['auctionId'])): ?>
     <h1>Edit Auction</h1>
 <?php else: ?>

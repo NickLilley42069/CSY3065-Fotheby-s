@@ -29,7 +29,6 @@ startTemplate();
         - <?= htmlspecialchars($auction['endTime']) ?></p>
 
     <p>Available Seats: <?= $availableSeats ?></p>
-
 </section>
 
 <section class="bookingForm">
@@ -59,25 +58,22 @@ startTemplate();
                    required>
 
             <label for="clientLastName">Last Name</label>
-            <input type="text"
-                   id="clientLastName"
-                   name="clientLastName"
-                   required>
+            <input type="text" id="clientLastName" name="clientLastName" required>
 
             <label for="email">Email Address</label>
-            <input type="email"
-                   id="email"
-                   name="email"
-                   required>
+            <input type="email" id="email" name="email" required>
 
             <label for="numberOfSeats">Number of Seats</label>
-            <input type="number"
-                   id="numberOfSeats"
-                   name="numberOfSeats"
-                   min="1"
-                   max="<?= $availableSeats ?>"
-                   value="1"
-                   required>
+            <input type="number" id="numberOfSeats" name="numberOfSeats" min="1" max="<?= $availableSeats ?>" value="1" required>
+
+            <label>Would you like to receive a digital catalogue?</label>
+            <input type="radio" id="catalogueYes"
+                name="catalogueBool" value="1" required>
+            <label for="catalogueYes">Yes</label>
+
+            <input type="radio" id="catalogueNo"
+                name="catalogueBool" value="0" required>
+            <label for="catalogueNo">No</label>
 
             <button type="submit">Confirm Booking</button>
 

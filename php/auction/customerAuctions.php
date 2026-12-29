@@ -1,16 +1,29 @@
 <?php
+
 require_once __DIR__ . '/../../database/dbConnect.php';
 require_once __DIR__ . '/completeAuctions.php';
+require_once __DIR__ . '/../functions/id.php';
 
 completeAuctions($pdo);
 
-$search = trim((string) filter_input(INPUT_GET, 'search'));
-$categoryId = filter_input(INPUT_GET, 'categoryId', FILTER_VALIDATE_INT);
+// Default search and category values
+$search = '';
+$categoryId = '';
+
+// Retrieve the search value
+if (isset($_GET['search'])) {
+    $search = trim($_GET['search']);
+}
+
+// Retrieve the selected category
+if (!empty($_GET['categoryId'])) {
+    $categoryId = getId('categoryId');
+}
 
 // Retrieve categories for filtering
 $sql = "SELECT categoryId, categoryName FROM Category";
 $stmt = $pdo->query($sql);
-$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$categories = $stmt->fetchAll();
 
 // Retrieve published upcoming auctions
 $sql = "SELECT
@@ -35,7 +48,9 @@ $sql = "SELECT
 
 $params = [];
 
+// Search for matching auctions
 if ($search !== '') {
+
     $sql .= " AND (
                 Auction.auctionName LIKE ?
                 OR Auction.auctionDescription LIKE ?
@@ -44,19 +59,21 @@ if ($search !== '') {
 
     $searchTerm = '%' . $search . '%';
 
-    array_push($params, $searchTerm, $searchTerm, $searchTerm);
+    $params[] = $searchTerm;
+    $params[] = $searchTerm;
+    $params[] = $searchTerm;
 }
 
-if ($categoryId && $categoryId > 0) {
+// Filter by category
+if ($categoryId !== '') {
+
     $sql .= " AND Auction.categoryId = ?";
     $params[] = $categoryId;
 }
 
+// Order auctions by date
 $sql .= " ORDER BY Auction.auctionDate ASC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
-$auctions = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-$stmt = $pdo->query($sql);
-$auctions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$auctions = $stmt->fetchAll();

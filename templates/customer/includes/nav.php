@@ -1,17 +1,8 @@
 <nav>
-    <p>Home</p>
     <a href="index.html.php">Home</a>
-    <p>Auction/item list</p>
     <a href="auctions.html.php">Auctions</a>
-    <a href="catalogue.html.php">Catalogue</a>
-    <p>contact/about</p>
     <a href="contact.html.php">Contact</a>
-    <a href="aboutUs.html.php">about Us</a>
-    <p>item specific</p>
-    <a href="item.html.php">item</a>
-    <p>enquiries</p>
-    <a href="sellWithUs.html.php">enquiries</a>
-
-    <p>Login</p>
-    <a href="../login.html.php">login</a>
+    <a href="aboutUs.html.php">About Us</a>
+    <a href="sellWithUs.html.php">Enquiries</a>
+    <a href="../login.html.php">Login</a>
 </nav>

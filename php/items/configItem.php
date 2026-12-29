@@ -1,225 +1,94 @@
 <?php
 
+require_once __DIR__ . '/../auth/requireAdmin.php';
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/../functions/id.php';
+require_once __DIR__ . '/../functions/item.php';
+require_once __DIR__ . '/../functions/images.php';
 
-// Retrieve categories
-$sql = "SELECT categoryId, categoryName FROM Category";
-$stmt = $pdo->query($sql);
-$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// Retrieve clients
-$sql = "SELECT clientId, clientFirstName, clientLastName
-        FROM Client
-        ORDER BY clientLastName, clientFirstName";
-
-$stmt = $pdo->query($sql);
-$clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Retrieve categories and clients
+$categories = getItemCategories($pdo);
+$clients = getItemClients($pdo);
 
 // Handle item creation
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $categoryId = filter_input(INPUT_POST, 'categoryId', FILTER_VALIDATE_INT);
-    $clientId = filter_input(INPUT_POST, 'clientId', FILTER_VALIDATE_INT);
 
-    $itemReference = trim($_POST['itemReference'] ?? '');
-    $itemTitle = trim($_POST['itemTitle'] ?? '');
-    $artistName = trim($_POST['artistName'] ?? '');
-    $itemPeriod = trim($_POST['itemPeriod'] ?? '');
-    $itemDescription = trim($_POST['itemDescription'] ?? '');
-    $itemCondition = trim($_POST['itemCondition'] ?? '');
-    $itemProvenance = trim($_POST['itemProvenance'] ?? '');
-    $itemAuthenticity = trim($_POST['itemAuthenticity'] ?? '');
-    // Retrieve item metrics
-    $itemHeight = $_POST['itemHeight'] ?? '';
-    $itemWidth = $_POST['itemWidth'] ?? '';
-    $itemDepth = $_POST['itemDepth'] ?? '';
-    $itemWeight = $_POST['itemWeight'] ?? '';
+    // Retrieve IDs
+    $categoryId = getPostId('categoryId');
+    $clientId = getPostId('clientId');
 
-    $itemMedium = trim($_POST['itemMedium'] ?? '');
-    $itemMaterial = trim($_POST['itemMaterial'] ?? '');
-    $itemFrame = trim($_POST['itemFrame'] ?? '');
+    // Retrieve item details
+    $itemReference = trim(getPostValue('itemReference'));
+    $itemTitle = trim(getPostValue('itemTitle'));
+    $artistName = trim(getPostValue('artistName'));
+    $itemPeriod = trim(getPostValue('itemPeriod'));
+    $itemDescription = trim(getPostValue('itemDescription'));
+    $itemCondition = trim(getPostValue('itemCondition'));
+    $itemProvenance = trim(getPostValue('itemProvenance'));
+    $itemAuthenticity = trim(getPostValue('itemAuthenticity'));
 
-    // Validate numerical measurements
-    foreach ([$itemHeight, $itemWidth, $itemDepth, $itemWeight] as $metric) {
-        if ($metric !== '' && (
-            !is_numeric($metric) ||
-            $metric < 0 ||
-            $metric > 999999999.999
-        )) {
-            exit("Invalid item measurement.");
-        }
-    }
-    if (!in_array($itemFrame, ['Yes', 'No'], true)) {
-    exit("Please select a valid frame option.");
-    }
+    // Retrieve item measurements
+    $itemHeight = getPostValue('itemHeight');
+    $itemWidth = getPostValue('itemWidth');
+    $itemDepth = getPostValue('itemDepth');
+    $itemWeight = getPostValue('itemWeight');
+
+    // Retrieve additional item metrics
+    $itemMedium = trim(getPostValue('itemMedium'));
+    $itemMaterial = trim(getPostValue('itemMaterial'));
+    $itemFrame = trim(getPostValue('itemFrame'));
+
     // Validate required fields
-    if (
-        !$categoryId ||
-        $categoryId < 1 ||
-        !$clientId ||
-        $clientId < 1 ||
-        empty($itemReference) ||
-        empty($itemTitle)
-    ) {
+    if ($itemReference === '' || $itemTitle === '') {
         exit("Please complete all required fields.");
     }
 
-    $uploadedPaths = [];
+    // Validate measurements
+    validateMeasurement($itemHeight);
+    validateMeasurement($itemWidth);
+    validateMeasurement($itemDepth);
+    validateMeasurement($itemWeight);
 
-    try {
-        $pdo->beginTransaction();
-        // Insert new item
-        $sql = "INSERT INTO Item (
-                    categoryId,
-                    clientId,
-                    itemReference,
-                    itemTitle,
-                    artistName,
-                    itemPeriod,
-                    itemDescription,
-                    itemCondition,
-                    itemProvenance,
-                    itemAuthenticity
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
-            $categoryId,
-            $clientId,
-            $itemReference,
-            $itemTitle,
-            $artistName,
-            $itemPeriod,
-            $itemDescription,
-            $itemCondition,
-            $itemProvenance,
-            $itemAuthenticity
-        ]);
-
-                // Retrieve the newly created item ID
-        $itemId = $pdo->lastInsertId();
-
-        // Insert item metrics
-        $sql = "INSERT INTO ItemMetrics (
-                    itemId,
-                    itemHeight,
-                    itemWidth,
-                    itemDepth,
-                    itemWeight,
-                    itemMedium,
-                    itemMaterial,
-                    itemFrame
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
-            $itemId,
-            $itemHeight !== '' ? $itemHeight : null,
-            $itemWidth !== '' ? $itemWidth : null,
-            $itemDepth !== '' ? $itemDepth : null,
-            $itemWeight !== '' ? $itemWeight : null,
-            $itemMedium !== '' ? $itemMedium : null,
-            $itemMaterial !== '' ? $itemMaterial : null,
-            $itemFrame !== '' ? $itemFrame : null
-        ]);
-
-        // Upload item images
-$uploadDirectory = '/var/www/private-item-images/';
-
-if (!empty($_FILES['itemImages']['name'])) {
-
-    $allowedTypes = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp'
-    ];
-
-    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
-
-    if (count($_FILES['itemImages']['name']) > 3) {
-        throw new RuntimeException("Maximum of three images allowed.");
+    // Validate frame option
+    if ($itemFrame !== 'Yes' && $itemFrame !== 'No') {
+        exit("Please select a valid frame option.");
     }
 
-    foreach ($_FILES['itemImages']['tmp_name'] as $index => $tmpName) {
+    // Validate images before creating item
+    validateItemImages();
 
-        $error = $_FILES['itemImages']['error'][$index];
+    // Create item
+    $itemId = createItem(
+        $pdo,
+        $categoryId,
+        $clientId,
+        $itemReference,
+        $itemTitle,
+        $artistName,
+        $itemPeriod,
+        $itemDescription,
+        $itemCondition,
+        $itemProvenance,
+        $itemAuthenticity
+    );
 
-        if ($error === UPLOAD_ERR_NO_FILE) {
-            continue;
-        }
+    // Save item metrics
+    createItemMetrics(
+        $pdo,
+        $itemId,
+        $itemHeight,
+        $itemWidth,
+        $itemDepth,
+        $itemWeight,
+        $itemMedium,
+        $itemMaterial,
+        $itemFrame
+    );
 
-        if ($error !== UPLOAD_ERR_OK) {
-            throw new RuntimeException("Image upload failed.");
-        }
+    // Upload images
+    uploadItemImages($pdo, $itemId);
 
-        // Validate image size (2 MB maximum)
-        if ($_FILES['itemImages']['size'][$index] > 5 * 1024 * 1024) {
-            throw new RuntimeException("Image is too large.");
-        }
-
-        // Validate actual image format
-        $mimeType = $fileInfo->file($tmpName);
-
-        if (!isset($allowedTypes[$mimeType]) ||
-            getimagesize($tmpName) === false) {
-            throw new RuntimeException("Invalid image format.");
-        }
-
-        // Generate a unique filename
-        $fileName = bin2hex(random_bytes(16))
-            . '.' . $allowedTypes[$mimeType];
-
-        $filePath = $uploadDirectory . $fileName;
-
-        // Save the uploaded image
-        if (!move_uploaded_file($tmpName, $filePath)) {
-            throw new RuntimeException("Unable to save image.");
-        }
-
-        $uploadedPaths[] = $filePath;
-
-        // Make the first uploaded image primary
-        $isPrimary = count($uploadedPaths) === 1 ? 1 : 0;
-
-        // Save image reference in database
-        $sql = "INSERT INTO ItemImage (
-                    itemId,
-                    imagePath,
-                    isPrimary
-                ) VALUES (?, ?, ?)";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
-            $itemId,
-            $fileName,
-            $isPrimary
-        ]);
-    }
-}
-
-// Commit item, metrics and image records
-$pdo->commit();
-
-// Redirect back to the private catalogue
-header("Location: /templates/admin/manageItems.html.php?success=1");
-exit;
-
-} catch (Throwable $e) {
-
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    // Remove uploaded images if the transaction fails
-    foreach ($uploadedPaths as $filePath) {
-        if (is_file($filePath)) {
-            unlink($filePath);
-        }
-    }
-
-    error_log($e->getMessage());
-    exit("Unable to create item. Please check the item details and images.");
-}
+    // Return to private catalogue
+    header("Location: /templates/admin/manageItems.html.php?success=1");
+    exit;
 }

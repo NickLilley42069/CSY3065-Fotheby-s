@@ -1,33 +1,30 @@
 <?php
-require_once __DIR__ . '/../../database/dbConnect.php';
 
+require_once __DIR__ . '/../auth/requireAdmin.php';
+require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/../functions/id.php';
+require_once __DIR__ . '/../functions/enquiryFunctions.php';
+
+// Process status update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $enquiryId = filter_input(INPUT_POST, 'enquiryId', FILTER_VALIDATE_INT);
-    $enquiryStatus = $_POST['enquiryStatus'] ?? '';
+    // Retrieve submitted details
+    $enquiryId = getPostId('enquiryId');
+    $enquiryStatus = getPostValue('enquiryStatus');
 
-    $allowedStatuses = [
-        "Pending",
-        "Under Review",
-        "Accepted",
-        "Rejected"
-    ];
+    // Validate enquiry status
+    if ($enquiryStatus !== 'Pending' &&
+        $enquiryStatus !== 'Under Review' &&
+        $enquiryStatus !== 'Accepted' &&
+        $enquiryStatus !== 'Rejected') {
 
-    // Validate submitted data
-    if (!$enquiryId || $enquiryId < 1 ||
-        !in_array($enquiryStatus, $allowedStatuses, true)) {
-        exit("Invalid enquiry details.");
+        exit("Invalid enquiry status.");
     }
 
-    // Update the enquiry status
-    $sql = "UPDATE SellerEnquiry
-            SET enquiryStatus = ?
-            WHERE enquiryId = ?";
+    // Update enquiry status
+    updateEnquiryStatus($pdo, $enquiryId, $enquiryStatus);
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$enquiryStatus, $enquiryId]);
-
-    // Redirect back to the enquiry page
-    header("Location: ../templates/admin/enquiry.html.php?id=" . $enquiryId);
+    // Return to enquiry page
+    header("Location: /templates/admin/enquiry.html.php?id=" . $enquiryId);
     exit;
 }

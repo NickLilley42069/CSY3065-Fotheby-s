@@ -5,6 +5,8 @@ require_once __DIR__ . '/../../php/items/configItem.php';
 startTemplate();
 ?>
 
+
+
 <h1>Create New Item</h1>
 
 <form method="POST" enctype="multipart/form-data">

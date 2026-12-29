@@ -1,35 +1,13 @@
 <?php
 
+require_once __DIR__ . '/../auth/requireAdmin.php';
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/../functions/id.php';
+require_once __DIR__ . '/../functions/item.php';
 
-$itemId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$itemId = getId('id');
 
-if (!$itemId || $itemId < 1) {
-    exit("Invalid item ID.");
-}
-
-$sql = "SELECT
-            Item.*,
-            Category.categoryName,
-            ItemMetrics.*,
-            (
-                SELECT imagePath
-                FROM ItemImage
-                WHERE ItemImage.itemId = Item.itemId
-                ORDER BY isPrimary DESC, itemImageId ASC
-                LIMIT 1
-            ) AS imagePath
-        FROM Item
-        INNER JOIN Category
-            ON Item.categoryId = Category.categoryId
-        LEFT JOIN ItemMetrics
-            ON Item.itemId = ItemMetrics.itemId
-        WHERE Item.itemId = ?";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute([$itemId]);
-
-$items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$items = getPrivateItem($pdo, $itemId);
 
 if (empty($items)) {
     exit("Item not found.");

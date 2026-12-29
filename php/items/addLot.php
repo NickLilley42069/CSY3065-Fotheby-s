@@ -1,133 +1,42 @@
 <?php
 
+require_once __DIR__ . '/../auth/requireAdmin.php';
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/../functions/id.php';
+require_once __DIR__ . '/../functions/lot.php';
 
+// Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit("Invalid request.");
 }
 
-$auctionId = filter_input(INPUT_POST, 'auctionId', FILTER_VALIDATE_INT);
-$itemId = filter_input(INPUT_POST, 'itemId', FILTER_VALIDATE_INT);
+// Retrieve submitted IDs
+$auctionId = getPostId('auctionId');
+$itemId = getPostId('itemId');
 
-// Validate IDs
-if (!$auctionId || $auctionId < 1 || !$itemId || $itemId < 1) {
-    exit("Invalid auction or item ID.");
+// Verify auction exists
+if (!checkAuctionExists($pdo, $auctionId)) {
+    exit("Auction not found.");
 }
 
-// Update lot publication status
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
-    && ($_POST['action'] ?? '') === 'updatePublication') {
+// Verify item exists
+if (!checkItemExists($pdo, $itemId)) {
+    exit("Item not found.");
+}
 
-    $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
-    $lotStatus = $_POST['lotStatus'] ?? '';
+// Check for duplicate lots
+if (checkDuplicateLot($pdo, $auctionId, $itemId)) {
 
-    if (!$lotId || $lotId < 1) {
-        exit("Invalid lot ID.");
-    }
-
-    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
-        exit("Invalid lot status.");
-    }
-
-    $sql = "UPDATE Lot
-            SET lotStatus = ?
-            WHERE lotId = ?
-            AND auctionId = ?
-            AND lotStatus IN ('Draft', 'Published')";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$lotStatus, $lotId, $auctionId]);
-
-    header("Location: ?id=" . $auctionId);
+    header("Location: /templates/admin/auction.html.php?id=$auctionId&duplicate=1");
     exit;
 }
 
-try {
+// Retrieve next lot number
+$lotNumber = getNextLotNumber($pdo, $auctionId);
 
-    $pdo->beginTransaction();
+// Create lot
+createLot($pdo, $auctionId, $itemId, $lotNumber);
 
-    // Verify and lock the auction
-    $sql = "SELECT auctionId FROM Auction
-            WHERE auctionId = ? FOR UPDATE";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$auctionId]);
-
-    if (!$stmt->fetch()) {
-        $pdo->rollBack();
-        exit("Auction not found.");
-    }
-
-    // Verify the item exists
-    $sql = "SELECT itemId FROM Item WHERE itemId = ?";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$itemId]);
-
-    if (!$stmt->fetch()) {
-        $pdo->rollBack();
-        exit("Item not found.");
-    }
-
-    // Check whether item is already in this auction
-    $sql = "SELECT lotId FROM Lot
-            WHERE auctionId = ? AND itemId = ?";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$auctionId, $itemId]);
-
-    if ($stmt->fetch()) {
-        $pdo->rollBack();
-
-        header("Location: /templates/admin/auction.html.php?id=$auctionId&duplicate=1");
-        exit;
-    }
-
-    // Generate next lot number
-    $sql = "SELECT COALESCE(MAX(lotNumber), 0) + 1
-            FROM Lot
-            WHERE auctionId = ?";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$auctionId]);
-
-    $lotNumber = $stmt->fetchColumn();
-
-    // Add item to auction catalogue
-    $sql = "INSERT INTO Lot (
-                auctionId,
-                itemId,
-                lotNumber,
-                lowerEstimate,
-                upperEstimate,
-                reservePrice,
-                lotStatus
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-    $stmt = $pdo->prepare($sql);
-
-    $stmt->execute([
-        $auctionId,
-        $itemId,
-        $lotNumber,
-        0,
-        0,
-        0,
-        'Draft'
-    ]);
-
-    $pdo->commit();
-
-    // Redirect back to auction
-    header("Location: /templates/admin/auction.html.php?id=$auctionId&added=1");
-    exit;
-
-} catch (PDOException $e) {
-
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    error_log($e->getMessage());
-    exit("Unable to add item to catalogue.");
-
-}
+// Return to auction
+header("Location: /templates/admin/auction.html.php?id=$auctionId&added=1");
+exit;

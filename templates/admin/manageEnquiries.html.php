@@ -6,6 +6,8 @@ require_once __DIR__ . '/../../php/enquiries/manageEnquiry.php';
 startTemplate();
 ?>
 
+
+
 <h1>Manage Seller Enquiries</h1>
 
 <table>
