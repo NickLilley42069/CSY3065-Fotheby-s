@@ -11,7 +11,39 @@ $auctionId = filter_input(
 startTemplate();
 ?>
 
-<input type="text" placeholder="Search"></input>
+<form method="GET">
+
+    <?php if (!empty($auctionId)): ?>
+        <input type="hidden" name="auctionId"
+               value="<?= (int)$auctionId ?>">
+    <?php endif; ?>
+
+    <input type="search"
+           name="search"
+           placeholder="Search items..."
+           value="<?= htmlspecialchars($search) ?>">
+
+    <select name="categoryId">
+
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $category): ?>
+
+            <option value="<?= (int)$category['categoryId'] ?>"
+                <?= $categoryId == $category['categoryId']
+                    ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($category['categoryName']) ?>
+
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+</form>
 
 <h1>Item Catalogue</h1>
 <?php if (isset($_GET['success'])): ?>
@@ -37,7 +69,7 @@ startTemplate();
                 <?php if (!empty($item['imagePath'])): ?>
 
                     <img
-                        src="<?= htmlspecialchars($item['imagePath']) ?>"
+                        src="/php/items/viewImage.php?file=<?= rawurlencode($item['imagePath']) ?>"
                         alt="<?= htmlspecialchars($item['itemTitle']) ?>"
                         class="itemImage">
 

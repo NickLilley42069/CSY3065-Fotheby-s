@@ -13,6 +13,7 @@
     <p>Enquiries</p>
     <a href="manageEnquiries.html.php">Enquiries</a>
     
-    <p>login</p>
-    <a href="../login.html.php">login</a>
+    <form method="POST" action="/php/auth/logout.php">
+        <button type="submit">Logout</button>
+    </form>
 </nav>

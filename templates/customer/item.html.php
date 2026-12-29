@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . "/includes/templateHelper.php";
 require_once __DIR__ . "/../../php/items/customerItem.php";
-
 startTemplate();
 ?>
 
@@ -17,6 +16,7 @@ startTemplate();
 
                 <?php if (!empty($item['imagePath'])): ?>
 
+                    
                     <img
                         src="/php/items/viewImage.php?file=<?= rawurlencode($item['imagePath']) ?>&amp;auctionId=<?= (int)$auctionId ?>"
                         alt="<?= htmlspecialchars($item['itemTitle']) ?>"
@@ -81,12 +81,6 @@ startTemplate();
                         <?= htmlspecialchars($item['itemFrame']) ?>
                     </p>
 
-                </div>
-                <div class="itemPricing">
-                    <p>
-                        Item Price;
-                        £TBC
-                    </p>
                 </div>
             </div>
 

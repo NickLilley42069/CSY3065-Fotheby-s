@@ -6,7 +6,89 @@ startTemplate();
 ?>
 
 
-<input type="text" placeholder="Search"></input>
+<form method="GET">
+
+    <input type="hidden" name="id" value="<?= (int)$auctionId ?>">
+
+    <!-- Search -->
+    <input
+        type="search"
+        name="search"
+        placeholder="Search catalogue"
+        value="<?= htmlspecialchars($search) ?>">
+
+    <!-- Category Filter -->
+    <select name="categoryId">
+
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $category): ?>
+
+            <option
+                value="<?= (int)$category['categoryId'] ?>"
+                <?= $categoryId == $category['categoryId'] ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($category['categoryName']) ?>
+
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <!-- Medium Filter -->
+    <?php if (!empty($mediums)): ?>
+
+        <select name="medium">
+
+            <option value="">All Mediums</option>
+
+            <?php foreach ($mediums as $option): ?>
+
+                <option
+                    value="<?= htmlspecialchars($option) ?>"
+                    <?= $medium === $option ? 'selected' : '' ?>>
+
+                    <?= htmlspecialchars($option) ?>
+
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+    <?php endif; ?>
+
+    <!-- Material Filter -->
+    <?php if (!empty($materials)): ?>
+
+        <select name="material">
+
+            <option value="">All Materials</option>
+
+            <?php foreach ($materials as $option): ?>
+
+                <option
+                    value="<?= htmlspecialchars($option) ?>"
+                    <?= $material === $option ? 'selected' : '' ?>>
+
+                    <?= htmlspecialchars($option) ?>
+
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+    <?php endif; ?>
+
+    <button type="submit">Search</button>
+
+    <a href="catalogue.html.php?id=<?= (int)$auctionId ?>">
+        Clear Filters
+    </a>
+
+</form>
 
 <h1>Auctions</h1>
 
@@ -40,7 +122,7 @@ startTemplate();
     <h2>Auction Catalogue</h2>
 
     <?php if (empty($lots)): ?>
-        <p>No items are currently available in this catalogue.</p>
+        <p>No matching items found in this catalogue.</p>
     <?php endif; ?>
 
     <?php foreach ($lots as $lot): ?>

@@ -6,10 +6,40 @@ startTemplate();
 ?>
 
 
-<input type="text" placeholder="Search"></input>
+<form method="GET">
+
+    <input
+        type="search"
+        name="search"
+        placeholder="Search auctions"
+        value="<?= htmlspecialchars($search) ?>">
+
+    <select name="categoryId">
+
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $category): ?>
+
+            <option
+                value="<?= (int)$category['categoryId'] ?>"
+                <?= $categoryId == $category['categoryId'] ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($category['categoryName']) ?>
+
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+    <a href="auctions.html.php">Clear Filters</a>
+
+</form>
 
 <?php if (empty($auctions)): ?>
-    <p>No auctions have been created yet.</p>
+    <p>No matching auctions found.</p>
 <?php endif; ?>
 
 <section class="auctionGrid">
@@ -30,8 +60,6 @@ startTemplate();
 
                 <p>Category: <?= htmlspecialchars($auction['categoryName']) ?></p>
             </div>
-
-        </a>
 
         <a href="catalogue.html.php?id=<?= $auction['auctionId'] ?>">
             View Auction & Catalogue

@@ -18,7 +18,7 @@ startTemplate();
                 <?php if (!empty($item['imagePath'])): ?>
 
                     <img
-                        src="/php/items/viewImage.php?file=<?= rawurlencode($item['imagePath']) ?>&amp;auctionId=<?= (int)$auctionId ?>"
+                        src="/php/items/viewImage.php?file=<?= rawurlencode($item['imagePath']) ?>"
                         alt="<?= htmlspecialchars($item['itemTitle']) ?>"
                         class="itemImage">
 
