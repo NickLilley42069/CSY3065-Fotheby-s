@@ -128,6 +128,7 @@ CREATE TABLE IF NOT EXISTS Booking (
     numberOfSeats INT  NOT NULL,
     bookingDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     bookingStatus VARCHAR(50) NOT NULL,
+    catalogueBool BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (clientId) REFERENCES Client(clientId),
     FOREIGN KEY (auctionId) REFERENCES Auction(auctionId)
 );
@@ -200,21 +201,9 @@ CREATE TABLE IF NOT EXISTS ValuationMeeting (
     FOREIGN KEY (adminId) REFERENCES Admin(adminId)
 );
 
-CREATE TABLE IF NOT EXISTS ClientAgreement (
-    agreementId INT  AUTO_INCREMENT PRIMARY KEY,
-    clientId INT  NOT NULL,
-    itemId INT  NOT NULL,
-    agreementDate DATE NOT NULL,
-    agreementStatus VARCHAR(50) NOT NULL,
-    agreementDocument VARCHAR(1024),
-    FOREIGN KEY (clientId) REFERENCES Client(clientId),
-    FOREIGN KEY (itemId) REFERENCES Item(itemId)
-);
-
 CREATE TABLE IF NOT EXISTS Invoice (
     invoiceId INT  AUTO_INCREMENT PRIMARY KEY,
-    lotId INT  NOT NULL,
-    clientId INT  NOT NULL,
+    lotId INT  NOT NULL
     invoiceType VARCHAR(50) NOT NULL,
     invoiceAmount DECIMAL(15,2) NOT NULL,
     issueDate DATE NOT NULL,

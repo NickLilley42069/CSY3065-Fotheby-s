@@ -54,9 +54,20 @@ startTemplate();
                         View Item
                     </a>
 
-                    <a href="itemConfig.html.php?id=<?= (int)$item['itemId'] ?>">
+                    <a href="itemConfig.html.php?id=<?= $itemId ?>">
                         Edit Item
                     </a>
+
+                    <form action="/php/items/deleteItem.php" method="post">
+
+                        <input type="hidden" name="itemId" value="<?= $itemId ?>">
+
+                        <button type="submit"
+                                onclick="return confirm('Delete this item?')">
+                            Delete Item
+                        </button>
+
+                    </form>
 
                 </div>
 

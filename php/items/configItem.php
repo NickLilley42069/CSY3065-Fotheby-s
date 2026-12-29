@@ -10,7 +10,45 @@ require_once __DIR__ . '/../functions/images.php';
 $categories = getItemCategories($pdo);
 $clients = getItemClients($pdo);
 
-// Handle item creation
+// Default item values
+$editing = false;
+$itemId = '';
+
+$item = [
+    'categoryId' => '',
+    'clientId' => '',
+    'itemReference' => '',
+    'itemTitle' => '',
+    'artistName' => '',
+    'itemPeriod' => '',
+    'itemDescription' => '',
+    'itemCondition' => '',
+    'itemProvenance' => '',
+    'itemAuthenticity' => '',
+    'itemHeight' => '',
+    'itemWidth' => '',
+    'itemDepth' => '',
+    'itemWeight' => '',
+    'itemMedium' => '',
+    'itemMaterial' => '',
+    'itemFrame' => ''
+];
+
+// Retrieve existing item when editing
+if (isset($_GET['id'])) {
+
+    $itemId = getId('id');
+    $items = getPrivateItem($pdo, $itemId);
+
+    if (empty($items)) {
+        exit("Item not found.");
+    }
+
+    $item = $items[0];
+    $editing = true;
+}
+
+// Handle item creation and modification
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Retrieve IDs
@@ -54,41 +92,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit("Please select a valid frame option.");
     }
 
-    // Validate images before creating item
-    validateItemImages();
+    // Update existing item
+    if ($editing) {
 
-    // Create item
-    $itemId = createItem(
-        $pdo,
-        $categoryId,
-        $clientId,
-        $itemReference,
-        $itemTitle,
-        $artistName,
-        $itemPeriod,
-        $itemDescription,
-        $itemCondition,
-        $itemProvenance,
-        $itemAuthenticity
-    );
+        updateItem(
+            $pdo,
+            $itemId,
+            $categoryId,
+            $clientId,
+            $itemReference,
+            $itemTitle,
+            $artistName,
+            $itemPeriod,
+            $itemDescription,
+            $itemCondition,
+            $itemProvenance,
+            $itemAuthenticity
+        );
 
-    // Save item metrics
-    createItemMetrics(
-        $pdo,
-        $itemId,
-        $itemHeight,
-        $itemWidth,
-        $itemDepth,
-        $itemWeight,
-        $itemMedium,
-        $itemMaterial,
-        $itemFrame
-    );
+        // Update existing metrics
+        updateItemMetrics(
+            $pdo,
+            $itemId,
+            $itemHeight,
+            $itemWidth,
+            $itemDepth,
+            $itemWeight,
+            $itemMedium,
+            $itemMaterial,
+            $itemFrame
+        );
 
-    // Upload images
-    uploadItemImages($pdo, $itemId);
+        header("Location: /templates/admin/item.html.php?id=" . $itemId);
+        exit;
 
-    // Return to private catalogue
-    header("Location: /templates/admin/manageItems.html.php?success=1");
-    exit;
+    } else {
+
+        // Validate images before creating item
+        validateItemImages();
+
+        // Create new item
+        $itemId = createItem(
+            $pdo,
+            $categoryId,
+            $clientId,
+            $itemReference,
+            $itemTitle,
+            $artistName,
+            $itemPeriod,
+            $itemDescription,
+            $itemCondition,
+            $itemProvenance,
+            $itemAuthenticity
+        );
+
+        // Save item metrics
+        createItemMetrics(
+            $pdo,
+            $itemId,
+            $itemHeight,
+            $itemWidth,
+            $itemDepth,
+            $itemWeight,
+            $itemMedium,
+            $itemMaterial,
+            $itemFrame
+        );
+
+        // Upload images
+        uploadItemImages($pdo, $itemId);
+
+        header("Location: /templates/admin/manageItems.html.php?success=1");
+        exit;
+    }
 }

@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../auth/requireAdmin.php';
 require_once __DIR__ . '/../../database/dbConnect.php';
 require_once __DIR__ . '/../functions/id.php';
-require_once __DIR__ . '/../functions/bookingFunctions.php';
+require_once __DIR__ . '/../functions/booking.php';
 
 // Retrieve auction ID
 $auctionId = getId('id');

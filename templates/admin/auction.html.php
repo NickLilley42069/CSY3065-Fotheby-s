@@ -6,8 +6,6 @@ require_once __DIR__ . '/../../php/auction/assignLot.php';
 startTemplate();
 ?>
 
-
-
 <h1><?= htmlspecialchars($auction['auctionName']) ?></h1>
 
 <section class="auctionDetails">
@@ -39,6 +37,23 @@ startTemplate();
 
     <a href="manageAuctions.html.php">Back to Auctions</a>
 
+       <?php if ($auction['auctionStatus'] === 'Pending' ||
+          $auction['auctionStatus'] === 'Cancelled'): ?>
+
+            <form action="/php/auction/deleteAuction.php" method="post">
+
+                <input type="hidden" name="auctionId"
+                    value="<?= $auctionId ?>">
+
+                <button type="submit"
+                        onclick="return confirm('Are you sure you want to delete this auction?')">
+                    Delete Auction
+                </button>
+
+            </form>
+
+        <?php endif; ?>
+
 </section>
 
 <section class="auctionLots">
@@ -69,7 +84,7 @@ startTemplate();
                 <form method="POST" action="?id=<?= (int)$auctionId ?>">
 
                     <input type="hidden" name="action"
-                        value="updateLotStatus">
+                        value="updatePublication">
 
                     <input type="hidden" name="lotId"
                         value="<?= (int)$lot['lotId'] ?>">

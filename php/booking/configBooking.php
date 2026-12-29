@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $clientLastName = trim(getPostValue('clientLastName'));
     $email = trim(getPostValue('email'));
     $numberOfSeats = getPostId('numberOfSeats');
+    $catalogueBool = getPostValue('catalogueBool');
 
     // Validate customer details
     if (empty($clientTitle) ||
@@ -44,6 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate email
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         exit("Invalid email address.");
+    }
+
+    if ($catalogueBool !== '1' && $catalogueBool !== '0') {
+        exit("Please select a catalogue preference.");
     }
 
     try {
@@ -83,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         saveBookingContact($pdo, $clientId, $email);
 
         // Create booking
-        createBooking($pdo, $clientId, $auctionId, $numberOfSeats);
+        createBooking($pdo, $clientId, $auctionId, $numberOfSeats, $catalogueBool);
 
         // Save database changes
         $pdo->commit();

@@ -101,22 +101,20 @@ function saveBookingContact($pdo, $clientId, $email) {
     $stmt->execute([$clientId, $email]);
 }
 
-// Create booking
-function createBooking($pdo, $clientId, $auctionId, $numberOfSeats) {
+function createBooking($pdo, $clientId, $auctionId, $numberOfSeats, $catalogueBool) {
 
-    $sql = "INSERT INTO Booking (
-                clientId,
-                auctionId,
-                numberOfSeats,
-                bookingStatus
-            ) VALUES (?, ?, ?, ?)";
+    $sql = "INSERT INTO Booking
+            (clientId, auctionId, numberOfSeats, bookingStatus, catalogueBool)
+            VALUES (?, ?, ?, ?, ?)";
 
     $stmt = $pdo->prepare($sql);
+
     $stmt->execute([
         $clientId,
         $auctionId,
         $numberOfSeats,
-        'Confirmed'
+        'Confirmed',
+        $catalogueBool
     ]);
 }
 

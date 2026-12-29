@@ -168,3 +168,39 @@ function displayItemImage($imagePath) {
     readfile($filePath);
     exit;
 }
+// Retrieve associated images
+function getItemImages($pdo, $itemId) {
+
+    $sql = "SELECT imagePath FROM ItemImage WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$itemId]);
+
+    return $stmt->fetchAll();
+}
+
+// Delete image records
+function deleteItemImages($pdo, $itemId) {
+
+    $sql = "DELETE FROM ItemImage WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$itemId]);
+}
+
+// Delete stored image files
+function deleteImageFiles($images) {
+
+    foreach ($images as $image) {
+
+        validateImageName($image['imagePath']);
+
+        $filePath = '/var/www/private-item-images/' . $image['imagePath'];
+
+        if (is_file($filePath)) {
+            if (!unlink($filePath)) {
+                exit("Unable to delete image file.");
+            }
+        }
+    }
+}

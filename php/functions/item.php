@@ -243,3 +243,99 @@ function getPrivateItem($pdo, $itemId) {
 
     return $stmt->fetchAll();
 }
+
+// Check whether item is allocated to an auction
+function checkItemLots($pdo, $itemId) {
+
+    $sql = "SELECT lotId FROM Lot WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$itemId]);
+
+    return $stmt->fetch();
+}
+
+// Delete item measurements
+function deleteItemMetrics($pdo, $itemId) {
+
+    $sql = "DELETE FROM ItemMetrics WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$itemId]);
+}
+
+// Delete item
+function deleteItem($pdo, $itemId) {
+
+    $sql = "DELETE FROM Item WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$itemId]);
+
+    return $stmt->rowCount();
+}
+
+// Update existing item details
+function updateItem($pdo, $itemId, $categoryId, $clientId,
+    $itemReference, $itemTitle, $artistName, $itemPeriod,
+    $itemDescription, $itemCondition, $itemProvenance,
+    $itemAuthenticity) {
+
+    $sql = "UPDATE Item SET
+                categoryId = ?,
+                clientId = ?,
+                itemReference = ?,
+                itemTitle = ?,
+                artistName = ?,
+                itemPeriod = ?,
+                itemDescription = ?,
+                itemCondition = ?,
+                itemProvenance = ?,
+                itemAuthenticity = ?
+            WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        $categoryId,
+        $clientId,
+        $itemReference,
+        $itemTitle,
+        $artistName,
+        $itemPeriod,
+        $itemDescription,
+        $itemCondition,
+        $itemProvenance,
+        $itemAuthenticity,
+        $itemId
+    ]);
+}
+
+// Update existing item measurements
+function updateItemMetrics($pdo, $itemId, $itemHeight,
+    $itemWidth, $itemDepth, $itemWeight, $itemMedium,
+    $itemMaterial, $itemFrame) {
+
+    $sql = "UPDATE ItemMetrics SET
+                itemHeight = ?,
+                itemWidth = ?,
+                itemDepth = ?,
+                itemWeight = ?,
+                itemMedium = ?,
+                itemMaterial = ?,
+                itemFrame = ?
+            WHERE itemId = ?";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        optionalValue($itemHeight),
+        optionalValue($itemWidth),
+        optionalValue($itemDepth),
+        optionalValue($itemWeight),
+        optionalValue($itemMedium),
+        optionalValue($itemMaterial),
+        optionalValue($itemFrame),
+        $itemId
+    ]);
+}
