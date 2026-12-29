@@ -1,32 +1,99 @@
 <?php
 require_once __DIR__ . "/includes/templateHelper.php";
+require_once __DIR__ . "/../../php/items/viewItems.php";
 
 startTemplate();
 ?>
-<nav>
-    <p>Dashboard</p>
-    <a href="adminIndex.html.php">Dashboard</a>
-    <p>Overall Auction/Item page</p>
-    <a href="manageAuctions.html.php">Auctions</a>
-    <a href="manageItems.html.php">Items</a>
-    <p>Individual Auction/Item page</p>
-    <a href="auction.html.php">Auction</a>
-    <a href="item.html.php">Item</a>
-    <p>manage Auction/Item page</p>
-    <a href="auctionConfig.html.php">Auction Config</a>
-    <a href="itemConfig.html.php">Item Config</a>
 
-    <p>login</p>
-    <a href="../login.html.php">login</a>
-</nav>
 <!-- A list of Auctions-->
 <!--I want to make it appear as a list so the admin can click on it to view it and it opens in a view page BUT then on that view page, I -->
-<h1>Auctions</h1>
+<h1>Items</h1>
 
-<section>
-    
-</section>
+<div class="itemCatalogue">
 
-<?php
-endTemplate("Item");
-?>
+        <?php foreach ($items as $item): ?>
+
+            <div class="itemCard">
+
+                <?php if (!empty($item['imagePath'])): ?>
+
+                    <img
+                        src="<?= htmlspecialchars($item['imagePath']) ?>"
+                        alt="<?= htmlspecialchars($item['itemTitle']) ?>"
+                        class="itemImage">
+
+                <?php else: ?>
+
+                    <div class="itemPlaceholder">
+                        No Image Available
+                    </div>
+
+                <?php endif; ?>
+
+                <div class="itemDetails">
+
+                    <p>
+                        <?= htmlspecialchars($item['itemReference']) ?>
+                    </p>
+
+                    <h2>
+                        <?= htmlspecialchars($item['itemTitle']) ?>
+                    </h2>
+
+                    <p>
+                        <?= htmlspecialchars($item['artistName'] ?? 'Unknown Artist') ?>
+                    </p>
+
+                    <p>
+                        <?= htmlspecialchars($item['categoryName']) ?>
+                    </p>
+
+                    <a href="item.html.php?id=<?= (int)$item['itemId'] ?>">
+                        View Item
+                    </a>
+
+                    <a href="itemConfig.html.php?id=<?= (int)$item['itemId'] ?>">
+                        Edit Item
+                    </a>
+
+                </div>
+
+                <div class="itemMetrics">
+
+                    <p>
+                        Item Height
+                        <?= htmlspecialchars($item['itemHeight']) ?>
+                    </p>
+                    <p>
+                        Item Width
+                        <?= htmlspecialchars($item['itemWidth']) ?>
+                    </p>
+                    <p>
+                        Item Depth
+                        <?= htmlspecialchars($item['itemDepth']) ?>
+                    </p>
+                    <p>
+                        Item Weight
+                        <?= htmlspecialchars($item['itemWeight']) ?>
+                    </p>
+                    <p>
+                        Medium
+                        <?= htmlspecialchars($item['itemMedium']) ?>
+                    </p>
+                    <p>
+                        Material
+                        <?= htmlspecialchars($item['itemMaterial']) ?>
+                    </p>
+                    <p>
+                        Frame
+                        <?= htmlspecialchars($item['itemFrame']) ?>
+                    </p>
+
+                </div>
+            </div>
+
+        <?php endforeach; ?>
+
+</div>
+
+<?php endTemplate("Item"); ?>

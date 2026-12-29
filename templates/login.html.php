@@ -8,5 +8,5 @@ startTemplate();
 <a href="/templates/admin/adminIndex.html.php">admin dashboard</a>
 
 <?php
-endTemplate("Login");
+endTemplate('Login', false);
 ?>

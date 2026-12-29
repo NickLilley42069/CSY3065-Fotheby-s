@@ -5,9 +5,9 @@ function startTemplate()
     ob_start();
 }
 
-function endTemplate($pageTitle)
+function endTemplate($pageTitle, $showNav = true)
 {
     $content = ob_get_clean();
 
-    require __DIR__ . "/layout.php";
+    require __DIR__ . '/layout.php';
 }

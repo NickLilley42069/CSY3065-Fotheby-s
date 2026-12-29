@@ -46,7 +46,15 @@ $sql = "SELECT
             Lot.lowerEstimate,
             Lot.upperEstimate,
             Item.itemTitle,
-            Item.artistName
+            Item.artistName,
+            Item.itemDescription,
+            (
+                SELECT imagePath
+                FROM ItemImage
+                WHERE ItemImage.itemId = Item.itemId
+                ORDER BY isPrimary DESC, itemImageId ASC
+                LIMIT 1
+            ) AS imagePath
         FROM Lot
         INNER JOIN Item
             ON Lot.itemId = Item.itemId
@@ -55,4 +63,5 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$auctionId]);
+
 $lots = $stmt->fetchAll(PDO::FETCH_ASSOC);

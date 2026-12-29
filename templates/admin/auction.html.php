@@ -4,22 +4,7 @@ require_once __DIR__ . "/../../php/auction/assignLot.php";
 
 startTemplate();
 ?>
-<nav>
-    <p>Dashboard</p>
-    <a href="adminIndex.html.php">Dashboard</a>
-    <p>Overall Auction/Item page</p>
-    <a href="manageAuctions.html.php">Auctions</a>
-    <a href="manageItems.html.php">Items</a>
-    <p>Individual Auction/Item page</p>
-    <a href="auction.html.php">Auction</a>
-    <a href="item.html.php">Item</a>
-    <p>manage Auction/Item page</p>
-    <a href="auctionConfig.html.php">Auction Config</a>
-    <a href="itemConfig.html.php">Item Config</a>
 
-    <p>login</p>
-    <a href="../login.html.php">login</a>
-</nav>
 <!-- A list of Auctions-->
 <!--I want to make it appear as a list so the admin can click on it to view it and it opens in a view page BUT then on that view page, I -->
 <h1>Auctions</h1>
@@ -44,6 +29,10 @@ startTemplate();
         - <?= htmlspecialchars($auction['endTime']) ?></p>
 
     <p>Status: <?= htmlspecialchars($auction['auctionStatus']) ?></p>
+
+    <a href="manageItems.html.php?auctionId=<?= (int)$auctionId ?>">
+        Add Items
+    </a>
 
     <a href="auctionConfig.html.php?id=<?= $auction['auctionId'] ?>">
         Edit Auction
@@ -71,18 +60,58 @@ startTemplate();
 
             <p>Artist: <?= htmlspecialchars($lot['artistName'] ?? '') ?></p>
 
-            <p>Lower Estimate: £<?= htmlspecialchars($lot['lowerEstimate']) ?></p>
+            <form method="POST" action="auction.html.php?id=<?= (int)$auctionId ?>">
 
-            <p>Upper Estimate: £<?= htmlspecialchars($lot['upperEstimate']) ?></p>
+                <input type="hidden" name="action" value="updatePrices">
 
-            <p>Reserve Price: £<?= htmlspecialchars($lot['reservePrice'] ?? '') ?></p>
+                <input type="hidden" name="lotId"
+                    value="<?= (int)$lot['lotId'] ?>">
+
+                <input type="hidden" name="auctionId"
+                    value="<?= (int)$auctionId ?>">
+
+                <p>
+                    <label>Lower Estimate (£)</label>
+                    <input type="number" name="lowerEstimate"
+                        min="0" step="0.01" required
+                        value="<?= htmlspecialchars($lot['lowerEstimate']) ?>">
+                </p>
+
+                <p>
+                    <label>Upper Estimate (£)</label>
+                    <input type="number" name="upperEstimate"
+                        min="0" step="0.01" required
+                        value="<?= htmlspecialchars($lot['upperEstimate']) ?>">
+                </p>
+
+                <p>
+                    <label>Reserve Price (£)</label>
+                    <input type="number" name="reservePrice"
+                        min="0" step="0.01" required
+                        value="<?= htmlspecialchars($lot['reservePrice']) ?>">
+                </p>
+
+                <button type="submit">Save Prices</button>
+
+            </form>
 
             <p>Status: <?= htmlspecialchars($lot['lotStatus']) ?></p>
 
             <a href="item.html.php?id=<?= $lot['itemId'] ?>">
                 View Item
             </a>
+        <form method="POST" action="/php/items/removeLot.php"
+            onsubmit="return confirm('Remove this item from the catalogue?');">
 
+            <input type="hidden" name="lotId"
+                value="<?= (int)$lot['lotId'] ?>">
+
+            <input type="hidden" name="auctionId"
+                value="<?= (int)$auctionId ?>">
+
+            <button type="submit">Remove from Catalogue</button>
+
+        </form>
         </div>
 
     <?php endforeach; ?>
