@@ -52,7 +52,7 @@ startTemplate();
             <?php if (!empty($lot['imagePath'])): ?>
 
                 <img
-                    src="<?= htmlspecialchars($lot['imagePath']) ?>"
+                    src="/php/items/viewImage.php?file=<?= rawurlencode($lot['imagePath']) ?>&amp;auctionId=<?= (int)$auctionId ?>"
                     alt="<?= htmlspecialchars($lot['itemTitle']) ?>"
                     class="itemImage">
 
@@ -64,14 +64,7 @@ startTemplate();
                 Artist: <?= htmlspecialchars($lot['artistName'] ?? 'Unknown Artist') ?>
             </p>
 
-            <p>
-                Estimate:
-                £<?= htmlspecialchars($lot['lowerEstimate']) ?>
-                -
-                £<?= htmlspecialchars($lot['upperEstimate']) ?>
-            </p>
-
-            <a href="item.html.php?id=<?= (int)$lot['itemId'] ?>">
+            <a href="item.html.php?id=<?= (int)$lot['itemId'] ?>&auctionId=<?= (int)$auctionId ?>">
                 View Item
             </a>
 

@@ -29,8 +29,6 @@ startTemplate();
                 <p>Location: <?= htmlspecialchars($auction['branchName']) ?></p>
 
                 <p>Category: <?= htmlspecialchars($auction['categoryName']) ?></p>
-
-                <p>Status: <?= htmlspecialchars($auction['auctionStatus']) ?></p>
             </div>
 
         </a>

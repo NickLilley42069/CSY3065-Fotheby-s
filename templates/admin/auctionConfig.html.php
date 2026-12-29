@@ -107,27 +107,35 @@ startTemplate();
         required>
 
     <!-- Auction Status -->
-    <label>Auction Status</label>
-    <select name="auctionStatus" required>
+    <?php if (empty($auction['auctionId'])): ?>
 
-        <option value="">Select a status</option>
+        <p>Auction Status: Pending</p>
 
-        <option value="Published"
-            <?= $auction['auctionStatus'] === 'Published' ? 'selected' : '' ?>>
-            Published
-        </option>
+    <?php elseif ($auction['auctionStatus'] === 'Completed'): ?>
 
-        <option value="Completed"
-            <?= $auction['auctionStatus'] === 'Completed' ? 'selected' : '' ?>>
-            Completed
-        </option>
+        <p>Auction Status: Completed</p>
 
-        <option value="Cancelled"
-            <?= $auction['auctionStatus'] === 'Cancelled' ? 'selected' : '' ?>>
-            Cancelled
-        </option>
+    <?php else: ?>
 
-    </select>
+        <label>Auction Status</label>
+
+        <select name="auctionStatus" required>
+
+            <?php foreach (['Pending', 'Published', 'Cancelled'] as $status): ?>
+
+                <option value="<?= $status ?>"
+                    <?= $auction['auctionStatus'] === $status
+                        ? 'selected' : '' ?>>
+
+                    <?= $status ?>
+
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+<?php endif; ?>
 
     <!-- Change the button depending on the operation -->
     <?php if (!empty($auction['auctionId'])): ?>
@@ -145,10 +153,6 @@ startTemplate();
     <?php endif; ?>
 
 </form>
-
-<?php
-endTemplate("Auction Configuration");
-?>
 
 <?php
 endTemplate("Auction Configuration");

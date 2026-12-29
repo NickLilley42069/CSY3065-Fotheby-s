@@ -6,14 +6,11 @@ require_once __DIR__ . '/../../php/enquiries/manageEnquiry.php';
 startTemplate();
 ?>
 
-
-
 <h1>Manage Seller Enquiries</h1>
 
 <table>
     <thead>
         <tr>
-            <th>Enquiry ID</th>
             <th>Seller Name</th>
             <th>Item Name</th>
             <th>Category</th>
@@ -27,8 +24,6 @@ startTemplate();
     <tbody>
         <?php foreach ($enquiries as $enquiry): ?>
             <tr>
-                <td><?= $enquiry['enquiryId'] ?></td>
-
                 <td>
                     <?= htmlspecialchars($enquiry['sellerFirstName']) ?>
                     <?= htmlspecialchars($enquiry['sellerLastName']) ?>

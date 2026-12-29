@@ -1,5 +1,9 @@
 <?php
+
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/completeAuctions.php';
+
+completeAuctions($pdo);
 
 // Retrieve categories
 $sql = "SELECT categoryId, categoryName FROM Category";
@@ -31,7 +35,7 @@ $auction = [
     'branchId' => '',
     'sessionTypeId' => '',
     'auctionDate' => '',
-    'auctionStatus' => ''
+    'auctionStatus' => 'Pending'
 ];
 
 // Check whether an existing auction is being edited
@@ -65,7 +69,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $branchId = $_POST['branchId'] ?? '';
     $sessionTypeId = $_POST['sessionTypeId'] ?? '';
     $auctionDate = $_POST['auctionDate'] ?? '';
-    $auctionStatus = $_POST['auctionStatus'] ?? '';
+
+    // Automatically assign Pending to new auctions
+    $auctionStatus = $auctionId === ''
+        ? 'Pending'
+        : ($_POST['auctionStatus'] ?? '');
 
     // Validate required fields
     if (
@@ -75,8 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         empty($auctionTypeId) ||
         empty($branchId) ||
         empty($sessionTypeId) ||
-        empty($auctionDate) ||
-        empty($auctionStatus)
+        empty($auctionDate)
     ) {
         exit("Please complete all required fields.");
     }
@@ -92,12 +99,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit("Invalid auction ID.");
             }
 
-            $sql = "SELECT auctionId FROM Auction WHERE auctionId = ?";
+            // Retrieve the current auction status
+            $sql = "SELECT auctionStatus
+                    FROM Auction
+                    WHERE auctionId = ?";
+
             $stmt = $pdo->prepare($sql);
             $stmt->execute([$auctionId]);
 
-            if (!$stmt->fetch()) {
+            $currentStatus = $stmt->fetchColumn();
+
+            if ($currentStatus === false) {
                 exit("Auction not found.");
+            }
+
+            // Prevent completed auctions from being updated
+            if ($currentStatus === 'Completed') {
+                exit("Completed auctions cannot be updated.");
+            }
+
+            // Validate the manually selected status
+            $allowedStatuses = [
+                'Pending',
+                'Published',
+                'Cancelled'
+            ];
+
+            if (!in_array($auctionStatus, $allowedStatuses, true)) {
+                exit("Invalid auction status.");
             }
 
             $sql = "UPDATE Auction SET
@@ -109,7 +138,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         sessionTypeId = ?,
                         auctionDate = ?,
                         auctionStatus = ?
-                    WHERE auctionId = ?";
+                    WHERE auctionId = ?
+                    AND auctionStatus <> 'Completed'";
 
             $stmt = $pdo->prepare($sql);
 
@@ -161,7 +191,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
     } catch (PDOException $e) {
+
         error_log($e->getMessage());
-        echo "Unable to save auction.";
+        exit("Unable to save auction.");
+
     }
 }

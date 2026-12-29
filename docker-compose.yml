@@ -5,6 +5,8 @@ services:
       - "8000:80"
     volumes:
       - .:/var/www/html
+      - item_images:/var/www/private-item-images
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     depends_on:
       database:
         condition: service_healthy
@@ -30,3 +32,4 @@ services:
 
 volumes:
   database_data:
+  item_images:

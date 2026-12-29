@@ -17,7 +17,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle item creation
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     $categoryId = filter_input(INPUT_POST, 'categoryId', FILTER_VALIDATE_INT);
     $clientId = filter_input(INPUT_POST, 'clientId', FILTER_VALIDATE_INT);
 
@@ -64,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit("Please complete all required fields.");
     }
 
-    
+    $uploadedPaths = [];
 
     try {
         $pdo->beginTransaction();
@@ -125,20 +124,102 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $itemFrame !== '' ? $itemFrame : null
         ]);
 
-        // Commit both inserts
-        $pdo->commit();
+        // Upload item images
+$uploadDirectory = '/var/www/private-item-images/';
 
-        header("Location: /templates/admin/manageItems.html.php?success=1");
-        exit;
+if (!empty($_FILES['itemImages']['name'])) {
 
-  } catch (PDOException $e) {
+    $allowedTypes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+
+    if (count($_FILES['itemImages']['name']) > 3) {
+        throw new RuntimeException("Maximum of three images allowed.");
+    }
+
+    foreach ($_FILES['itemImages']['tmp_name'] as $index => $tmpName) {
+
+        $error = $_FILES['itemImages']['error'][$index];
+
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
+            throw new RuntimeException("Image upload failed.");
+        }
+
+        // Validate image size (2 MB maximum)
+        if ($_FILES['itemImages']['size'][$index] > 5 * 1024 * 1024) {
+            throw new RuntimeException("Image is too large.");
+        }
+
+        // Validate actual image format
+        $mimeType = $fileInfo->file($tmpName);
+
+        if (!isset($allowedTypes[$mimeType]) ||
+            getimagesize($tmpName) === false) {
+            throw new RuntimeException("Invalid image format.");
+        }
+
+        // Generate a unique filename
+        $fileName = bin2hex(random_bytes(16))
+            . '.' . $allowedTypes[$mimeType];
+
+        $filePath = $uploadDirectory . $fileName;
+
+        // Save the uploaded image
+        if (!move_uploaded_file($tmpName, $filePath)) {
+            throw new RuntimeException("Unable to save image.");
+        }
+
+        $uploadedPaths[] = $filePath;
+
+        // Make the first uploaded image primary
+        $isPrimary = count($uploadedPaths) === 1 ? 1 : 0;
+
+        // Save image reference in database
+        $sql = "INSERT INTO ItemImage (
+                    itemId,
+                    imagePath,
+                    isPrimary
+                ) VALUES (?, ?, ?)";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            $itemId,
+            $fileName,
+            $isPrimary
+        ]);
+    }
+}
+
+// Commit item, metrics and image records
+$pdo->commit();
+
+// Redirect back to the private catalogue
+header("Location: /templates/admin/manageItems.html.php?success=1");
+exit;
+
+} catch (Throwable $e) {
 
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    error_log($e->getMessage());
-    exit("Unable to create item.");
+    // Remove uploaded images if the transaction fails
+    foreach ($uploadedPaths as $filePath) {
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
+    }
 
+    error_log($e->getMessage());
+    exit("Unable to create item. Please check the item details and images.");
 }
 }

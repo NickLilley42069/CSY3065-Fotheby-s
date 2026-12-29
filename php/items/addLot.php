@@ -14,6 +14,34 @@ if (!$auctionId || $auctionId < 1 || !$itemId || $itemId < 1) {
     exit("Invalid auction or item ID.");
 }
 
+// Update lot publication status
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'updatePublication') {
+
+    $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
+    $lotStatus = $_POST['lotStatus'] ?? '';
+
+    if (!$lotId || $lotId < 1) {
+        exit("Invalid lot ID.");
+    }
+
+    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
+        exit("Invalid lot status.");
+    }
+
+    $sql = "UPDATE Lot
+            SET lotStatus = ?
+            WHERE lotId = ?
+            AND auctionId = ?
+            AND lotStatus IN ('Draft', 'Published')";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$lotStatus, $lotId, $auctionId]);
+
+    header("Location: ?id=" . $auctionId);
+    exit;
+}
+
 try {
 
     $pdo->beginTransaction();

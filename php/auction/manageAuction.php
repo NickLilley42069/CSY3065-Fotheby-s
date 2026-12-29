@@ -1,5 +1,8 @@
 <?php
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/completeAuctions.php';
+
+completeAuctions($pdo);
 
 $sql = "SELECT
             Auction.*,

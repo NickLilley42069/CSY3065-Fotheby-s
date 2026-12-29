@@ -1,7 +1,9 @@
 <?php
 
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/completeAuctions.php';
 
+completeAuctions($pdo);
 // Retrieve the auction ID from the URL
 $auctionId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -9,55 +11,84 @@ if (!$auctionId || $auctionId < 1) {
     exit("Invalid auction ID.");
 }
 
-// Handle price updates
-if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
-    ($_POST['action'] ?? '') === 'updatePrices') {
+// Update lot publication status
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'updateLotStatus') {
 
     $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
-    $postedAuctionId = filter_input(INPUT_POST, 'auctionId', FILTER_VALIDATE_INT);
+    $lotStatus = $_POST['lotStatus'] ?? '';
 
-    $lowerEstimate = filter_input(INPUT_POST, 'lowerEstimate', FILTER_VALIDATE_FLOAT);
-    $upperEstimate = filter_input(INPUT_POST, 'upperEstimate', FILTER_VALIDATE_FLOAT);
-    $reservePrice = filter_input(INPUT_POST, 'reservePrice', FILTER_VALIDATE_FLOAT);
-
-    // Validate IDs
-    if (!$lotId || $lotId < 1 || $postedAuctionId !== $auctionId) {
-        exit("Invalid lot or auction ID.");
+    if (!$lotId || $lotId < 1) {
+        exit("Invalid lot ID.");
     }
 
-    // Validate prices
-    foreach ([$lowerEstimate, $upperEstimate, $reservePrice] as $price) {
-        if ($price === false || $price === null ||
-            !is_finite($price) || $price < 0 ||
-            $price > 9999999999999.99) {
-            exit("Invalid price.");
-        }
+    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
+        exit("Invalid lot status.");
     }
 
-    // Ensure the upper estimate is not below the lower estimate
-    if ($upperEstimate < $lowerEstimate) {
-        exit("Upper estimate cannot be below the lower estimate.");
-    }
-
-    // Update lot prices
     $sql = "UPDATE Lot
-            SET lowerEstimate = ?,
-                upperEstimate = ?,
-                reservePrice = ?
-            WHERE lotId = ? AND auctionId = ?";
+            INNER JOIN Auction ON Lot.auctionId = Auction.auctionId
+            SET Lot.lotStatus = ?
+            WHERE Lot.lotId = ?
+            AND Lot.auctionId = ?
+            AND Lot.lotStatus IN ('Draft', 'Published')
+            AND Auction.auctionStatus IN ('Pending', 'Published')";
 
     $stmt = $pdo->prepare($sql);
+    $stmt->execute([$lotStatus, $lotId, $auctionId]);
 
-    $stmt->execute([
-        $lowerEstimate,
-        $upperEstimate,
-        $reservePrice,
-        $lotId,
-        $auctionId
-    ]);
+    header("Location: ?id=" . $auctionId);
+    exit;
+}
 
-    // Redirect back to the auction page
-    header("Location: /templates/admin/auction.html.php?id=$auctionId");
+// Create a CSRF token for the publication form
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['lotPublicationToken'])) {
+    $_SESSION['lotPublicationToken'] = bin2hex(random_bytes(32));
+}
+
+$lotPublicationToken = $_SESSION['lotPublicationToken'];
+
+// Update a lot's publication status
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'updatePublication') {
+
+    $submittedToken = $_POST['csrfToken'] ?? '';
+
+    if (!is_string($submittedToken)
+        || !hash_equals($lotPublicationToken, $submittedToken)) {
+        exit("Invalid request. Please refresh the page and try again.");
+    }
+
+    $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
+    $lotStatus = $_POST['lotStatus'] ?? '';
+
+    // Validate the submitted lot ID and status
+    if (!$lotId || $lotId < 1) {
+        
+        exit("Invalid lot ID.");
+    }
+
+    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
+        
+        exit("Invalid lot status.");
+    }
+
+    // Only update lots associated with the selected auction
+    $sql = "UPDATE Lot
+            SET lotStatus = ?
+            WHERE lotId = ?
+            AND auctionId = ?
+            AND lotStatus IN ('Draft', 'Published')";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$lotStatus, $lotId, $auctionId]);
+
+    // Redirect back to the selected auction
+    header("Location: /templates/admin/auction.html.php?id=" . $auctionId, true, 303);
     exit;
 }
 
@@ -83,16 +114,18 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$auctionId]);
-
 $auction = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$auction) {
     exit("Auction not found.");
 }
 
-// Retrieve lots associated with the auction
+// Retrieve all lots associated with the auction, including drafts
 $sql = "SELECT
-            Lot.*,
+            Lot.lotId,
+            Lot.lotNumber,
+            Lot.itemId,
+            Lot.lotStatus,
             Item.itemTitle,
             Item.artistName,
             Item.itemReference
@@ -104,5 +137,4 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$auctionId]);
-
 $lots = $stmt->fetchAll(PDO::FETCH_ASSOC);

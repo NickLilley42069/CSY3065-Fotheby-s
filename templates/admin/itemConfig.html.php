@@ -7,7 +7,7 @@ startTemplate();
 
 <h1>Create New Item</h1>
 
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
 
     <h2>Item Details</h2>
 
@@ -97,6 +97,16 @@ startTemplate();
             id="frameNo" value="No">
         <label for="frameNo">No</label>
     </fieldset>
+
+    <h2>Item Images</h2>
+
+    <label for="itemImages">Upload Images</label>
+
+    <input type="file"
+       name="itemImages[]"
+       id="itemImages"
+       accept="image/jpeg,image/png,image/webp"
+       multiple>
 
     <button type="submit">Create Item</button>
 
