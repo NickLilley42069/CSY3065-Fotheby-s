@@ -1,33 +1,32 @@
 <?php
 
+require_once __DIR__ . '/../auth/requireAdmin.php';
 require_once __DIR__ . '/../../database/dbConnect.php';
 require_once __DIR__ . '/completeAuctions.php';
+require_once __DIR__ . '/../functions/id.php';
 
+// Automatically complete finished auctions
 completeAuctions($pdo);
-// Retrieve the auction ID from the URL
-$auctionId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-if (!$auctionId || $auctionId < 1) {
-    exit("Invalid auction ID.");
-}
+// Retrieve the auction ID
+$auctionId = getId('id');
 
 // Update lot publication status
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
-    && ($_POST['action'] ?? '') === 'updateLotStatus') {
+if (checkAction('updatePublication')) {
 
-    $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
-    $lotStatus = $_POST['lotStatus'] ?? '';
+    // Retrieve the submitted lot details
+    $lotId = getPostId('lotId');
+    $lotStatus = getPostValue('lotStatus');
 
-    if (!$lotId || $lotId < 1) {
-        exit("Invalid lot ID.");
-    }
-
-    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
+    // Validate the lot status
+    if ($lotStatus !== 'Draft' && $lotStatus !== 'Published') {
         exit("Invalid lot status.");
     }
 
+    // Update the lot status
     $sql = "UPDATE Lot
-            INNER JOIN Auction ON Lot.auctionId = Auction.auctionId
+            INNER JOIN Auction
+                ON Lot.auctionId = Auction.auctionId
             SET Lot.lotStatus = ?
             WHERE Lot.lotId = ?
             AND Lot.auctionId = ?
@@ -37,58 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$lotStatus, $lotId, $auctionId]);
 
-    header("Location: ?id=" . $auctionId);
-    exit;
-}
-
-// Create a CSRF token for the publication form
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-if (empty($_SESSION['lotPublicationToken'])) {
-    $_SESSION['lotPublicationToken'] = bin2hex(random_bytes(32));
-}
-
-$lotPublicationToken = $_SESSION['lotPublicationToken'];
-
-// Update a lot's publication status
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
-    && ($_POST['action'] ?? '') === 'updatePublication') {
-
-    $submittedToken = $_POST['csrfToken'] ?? '';
-
-    if (!is_string($submittedToken)
-        || !hash_equals($lotPublicationToken, $submittedToken)) {
-        exit("Invalid request. Please refresh the page and try again.");
-    }
-
-    $lotId = filter_input(INPUT_POST, 'lotId', FILTER_VALIDATE_INT);
-    $lotStatus = $_POST['lotStatus'] ?? '';
-
-    // Validate the submitted lot ID and status
-    if (!$lotId || $lotId < 1) {
-        
-        exit("Invalid lot ID.");
-    }
-
-    if (!in_array($lotStatus, ['Draft', 'Published'], true)) {
-        
-        exit("Invalid lot status.");
-    }
-
-    // Only update lots associated with the selected auction
-    $sql = "UPDATE Lot
-            SET lotStatus = ?
-            WHERE lotId = ?
-            AND auctionId = ?
-            AND lotStatus IN ('Draft', 'Published')";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$lotStatus, $lotId, $auctionId]);
-
-    // Redirect back to the selected auction
-    header("Location: /templates/admin/auction.html.php?id=" . $auctionId, true, 303);
+    // Return to the auction page
+    header("Location: auction.html.php?id=" . $auctionId);
     exit;
 }
 
@@ -114,13 +63,14 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$auctionId]);
-$auction = $stmt->fetch(PDO::FETCH_ASSOC);
+$auction = $stmt->fetch();
 
+// Check that the auction exists
 if (!$auction) {
     exit("Auction not found.");
 }
 
-// Retrieve all lots associated with the auction, including drafts
+// Retrieve the lots associated with the auction
 $sql = "SELECT
             Lot.lotId,
             Lot.lotNumber,
@@ -137,4 +87,4 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$auctionId]);
-$lots = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$lots = $stmt->fetchAll();

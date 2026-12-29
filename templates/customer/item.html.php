@@ -4,12 +4,10 @@ require_once __DIR__ . "/../../php/items/customerItem.php";
 startTemplate();
 ?>
 
-<!-- A list of Auctions-->
-<!--I want to make it appear as a list so the admin can click on it to view it and it opens in a view page BUT then on that view page, I -->
-<h1>Items</h1>
+<section class="itemPage" itemPageTitle">
+    <h1 id="itemPageTitle">Items</h1>
 
-<div class="itemCatalogue">
-
+    <div class="itemCatalogue">
         <?php foreach ($items as $item): ?>
 
             <div class="itemCard">
@@ -85,7 +83,7 @@ startTemplate();
             </div>
 
         <?php endforeach; ?>
-
-</div>
+    </div>
+</section>
 
 <?php endTemplate("Item"); ?>

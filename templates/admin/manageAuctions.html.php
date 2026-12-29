@@ -10,13 +10,64 @@ startTemplate();
 <h1>Auctions</h1>
 <!--Button to create a new Auction -->
 <section>
-    <button><a href="auctionConfig.html.php" >Create a New Auction</a></button>
+    <a href="auctionConfig.html.php" class="createAuctionBtn">Create a New Auction</a>
 </section>
 
-<input type="text" placeholder="Search"></input>
+<form method="GET">
+
+    <!-- Search -->
+    <input
+        type="search"
+        name="search"
+        placeholder="Search auctions"
+        value="<?= htmlspecialchars($search) ?>">
+
+    <!-- Category Filter -->
+    <select name="categoryId">
+
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $category): ?>
+
+            <option
+                value="<?= (int)$category['categoryId'] ?>"
+                <?= $categoryId == $category['categoryId'] ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($category['categoryName']) ?>
+
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <!-- Status Filter -->
+    <select name="status">
+
+        <option value="">All Statuses</option>
+
+        <?php foreach ($statuses as $option): ?>
+
+            <option
+                value="<?= htmlspecialchars($option) ?>"
+                <?= $status === $option ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($option) ?>
+
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+    <a href="manageAuctions.html.php">Clear Filters</a>
+
+</form>
 
 <?php if (empty($auctions)): ?>
-    <p>No auctions have been created yet.</p>
+    <p>No matching auctions found.</p>
 <?php endif; ?>
 
 <section class="auctionGrid">

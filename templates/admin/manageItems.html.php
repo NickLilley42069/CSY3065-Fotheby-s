@@ -11,6 +11,8 @@ $auctionId = filter_input(
 startTemplate();
 ?>
 
+
+
 <form method="GET">
 
     <?php if (!empty($auctionId)): ?>

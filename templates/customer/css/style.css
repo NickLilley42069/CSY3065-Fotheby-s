@@ -1,0 +1,420 @@
+/* Shared customer page layout */
+body {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "sidebar header" "sidebar main" "sidebar footer";
+    min-height: 100vh;
+    margin: 0;
+    background: #fbfaf7;
+    color: #252820;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+header {
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    min-height: 72px;
+    padding: 12px 32px;
+    border-bottom: 1px solid #deded6;
+}
+
+.siteLogo {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 400;
+}
+
+.siteLogo a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.topNav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.topNav a,
+nav a {
+    color: #303a32;
+    font: 13px Arial, sans-serif;
+    text-decoration: none;
+}
+
+.topNav a:hover,
+nav a:hover {
+    text-decoration: underline;
+}
+
+body > nav {
+    grid-area: sidebar;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px 18px;
+    border-right: 1px solid #deded6;
+    background: #f2f0e9;
+}
+
+nav p {
+    margin: 14px 0 0;
+    color: #77796f;
+    font: 10px/1.4 Arial, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+nav p:first-child {
+    margin-top: 0;
+}
+
+main {
+    grid-area: main;
+    width: calc(100% - 48px);
+    max-width: 1040px;
+    margin: 30px auto 40px;
+}
+
+main > h1,
+.homeIntroduction h1,
+.auctionPage h1,
+.catalogueHeader h1,
+.itemPage > h1,
+.sellPage > h1,
+.contactPage > h1,
+.aboutPage > h1 {
+    margin: 0 0 20px;
+    font-size: 30px;
+    font-weight: 400;
+}
+
+footer {
+    grid-area: footer;
+    padding: 0 24px 18px;
+    color: #77796f;
+    font: 11px Arial, sans-serif;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* Forms */
+main form {
+    display: grid;
+    gap: 10px;
+}
+
+main label {
+    margin-top: 5px;
+    color: #55584f;
+    font: 12px Arial, sans-serif;
+}
+
+main input:not([type="hidden"]),
+main select,
+main textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #bcbdb5;
+    background: #fff;
+    color: #252820;
+    font: 13px Arial, sans-serif;
+}
+
+main textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+main button,
+main input[type="submit"] {
+    width: fit-content;
+    padding: 10px 16px;
+    border: 1px solid #303a32;
+    background: #303a32;
+    color: white;
+    font: 12px Arial, sans-serif;
+    cursor: pointer;
+}
+
+/* Homepage */
+.homePage {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.homeHero {
+    display: block;
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+}
+
+.homeIntroduction {
+    max-width: 680px;
+    margin: 28px auto 0;
+}
+
+.homeIntroduction h1 {
+    margin-bottom: 8px;
+}
+
+.homeIntroduction p {
+    margin: 0;
+    color: #55584f;
+    font: 15px/1.7 Arial, sans-serif;
+}
+
+/* Auction and catalogue listings */
+.auctionFilters,
+.catalogueFilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding: 12px;
+    border: 1px solid #deded6;
+    background: white;
+}
+
+main form.auctionFilters,
+main form.catalogueFilters {
+    display: flex;
+    margin: 0 0 24px;
+}
+
+main form.auctionFilters input,
+main form.auctionFilters select,
+main form.catalogueFilters input,
+main form.catalogueFilters select {
+    flex: 1 1 160px;
+    width: auto;
+}
+
+.auctionFilters a,
+.catalogueFilters a {
+    color: #303a32;
+    font: 12px Arial, sans-serif;
+}
+
+.auctionGrid,
+.auctionLots,
+.itemCatalogue {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.auctionCard,
+.lotCard,
+.itemCard {
+    min-width: 0;
+    border: 1px solid #deded6;
+    background: white;
+}
+
+.auctionCard {
+    padding: 16px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.auctionCard h2,
+.lotCard h3,
+.itemDetails h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.auctionCard p,
+.lotCard p {
+    margin: 6px 0;
+    color: #55584f;
+    font: 12px/1.5 Arial, sans-serif;
+}
+
+.catalogueBackLink {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #55584f;
+    font: 12px Arial, sans-serif;
+}
+
+.catalogueLocation,
+.catalogueDescription,
+.catalogueMeta,
+.itemDetails,
+.itemMetrics {
+    font: 12px/1.5 Arial, sans-serif;
+}
+
+.catalogueMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: #77796f;
+}
+
+.catalogueMeta p {
+    margin: 0;
+}
+
+.lotCard {
+    overflow: hidden;
+}
+
+.lotNumber {
+    margin: 10px;
+    font: 11px Arial, sans-serif;
+}
+
+.itemImage,
+.itemPlaceholder {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    background: #e8e4da;
+}
+
+.itemPlaceholder {
+    display: grid;
+    place-items: center;
+    color: #77796f;
+    font: 12px Arial, sans-serif;
+}
+
+.lotCardInfo,
+.itemDetails,
+.itemMetrics {
+    padding: 14px;
+}
+
+.itemDetails p,
+.itemMetrics p {
+    margin: 5px 0;
+    color: #55584f;
+}
+
+.itemMetrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #deded6;
+}
+
+/* Forms and supporting pages */
+.sellerEnquiryForm,
+.contactForm {
+    width: calc(100% - 40px);
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 24px;
+    border: 1px solid #deded6;
+    background: white;
+}
+
+.sellerEnquiryForm h2 {
+    margin: 14px 0 4px;
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.contactForm {
+    max-width: 420px;
+}
+
+.contactForm button,
+.sellerEnquiryForm button {
+    justify-self: end;
+    margin-top: 10px;
+}
+
+.successMessage {
+    max-width: 650px;
+    margin: 0 auto 16px;
+    padding: 13px 15px;
+    border: 1px solid #a9b8a0;
+    background: #eef3eb;
+    color: #354330;
+    font: 13px/1.5 Arial, sans-serif;
+}
+
+.aboutContent {
+    min-height: 300px;
+    padding: 20px;
+    border: 1px solid #deded6;
+    background: white;
+}
+
+.catalogueBookingLink {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 10px 16px;
+    background: #303a32;
+    color: white;
+    font: 12px Arial, sans-serif;
+    text-decoration: none;
+}
+
+@media (max-width: 760px) {
+    body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    header {
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        padding: 16px 20px;
+    }
+
+    .topNav {
+        gap: 12px 18px;
+    }
+
+    body > nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 12px 18px;
+        border-right: 0;
+        border-bottom: 1px solid #deded6;
+    }
+
+    nav p {
+        display: none;
+    }
+
+    main {
+        width: calc(100% - 36px);
+        margin: 22px auto 30px;
+    }
+
+    .auctionGrid,
+    .auctionLots,
+    .itemCatalogue {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .homeHero {
+        height: 260px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auctionGrid,
+    .auctionLots,
+    .itemCatalogue {
+        grid-template-columns: 1fr;
+    }
+}

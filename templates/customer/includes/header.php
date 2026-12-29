@@ -7,4 +7,5 @@
         <a href="aboutUs.html.php">About Us</a>
     </nav>
 
+    <link rel="stylesheet" href="css/style.css">
 </header>

@@ -5,9 +5,10 @@ require_once __DIR__ . "../../../php/enquiries/sellerEnquiry.php";
 startTemplate();
 ?>
 
-<link rel="stylesheet" href="css/index.css">
 
-<h1>Sell with Us</h1>
+
+<section class="sellPage" sellPageTitle">
+    <h1 id="sellPageTitle">Sell with us</h1>
 
 <?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
 
@@ -18,7 +19,7 @@ startTemplate();
 
 <?php endif; ?>
 
-<form action="../../php/enquiries/sellerEnquiry.php" method="POST">
+<form class="sellerEnquiryForm" action="../../php/enquiries/sellerEnquiry.php" method="POST">
 
     <h2>Personal Details</h2>
 
@@ -65,6 +66,8 @@ startTemplate();
     <button type="submit">Submit Enquiry</button>
 
 </form>
+
+</section>
 
 <?php
 endTemplate("Sell With Us");

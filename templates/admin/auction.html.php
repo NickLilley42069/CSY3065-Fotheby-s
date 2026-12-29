@@ -6,6 +6,8 @@ require_once __DIR__ . '/../../php/auction/assignLot.php';
 startTemplate();
 ?>
 
+
+
 <h1><?= htmlspecialchars($auction['auctionName']) ?></h1>
 
 <section class="auctionDetails">
@@ -76,7 +78,7 @@ startTemplate();
                         value="<?= $lot['lotStatus'] === 'Published'
                             ? 'Draft' : 'Published' ?>">
 
-                    <button type="submit">
+                    <button id="submitBtn" type="submit">
                         <?= $lot['lotStatus'] === 'Published'
                             ? 'Unpublish Lot' : 'Publish Lot' ?>
                     </button>

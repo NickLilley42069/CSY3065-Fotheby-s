@@ -4,6 +4,8 @@ require_once __DIR__ . "/includes/templateHelper.php";
 startTemplate();
 ?>
 
+
+
 <!-- I want to make a custom welcome message here-->
 <h1>Welcome back </h1>
 

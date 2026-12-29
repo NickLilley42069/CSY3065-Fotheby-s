@@ -5,6 +5,8 @@ require_once __DIR__ . "/../../php/items/viewItems.php";
 startTemplate();
 ?>
 
+
+
 <!-- A list of Auctions-->
 <!--I want to make it appear as a list so the admin can click on it to view it and it opens in a view page BUT then on that view page, I -->
 <h1>Items</h1>

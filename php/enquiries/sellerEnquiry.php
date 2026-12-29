@@ -1,73 +1,76 @@
 <?php
 
 require_once __DIR__ . '/../../database/dbConnect.php';
+require_once __DIR__ . '/../functions/id.php';
+require_once __DIR__ . '/../functions/enquiryFunctions.php';
 
-// Retrieve all item categories from the database
-$sql = "SELECT categoryId, categoryName
-        FROM Category
-        ORDER BY categoryName ASC";
+// Retrieve item categories
+$categories = getEnquiryCategories($pdo);
 
-$stmt = $pdo->query($sql);
-$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
+// Process enquiry submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Retrieve submitted form data
-    $sellerFirstName = trim($_POST['sellerFirstName'] ?? '');
-    $sellerLastName = trim($_POST['sellerLastName'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $phoneNumber = trim($_POST['phoneNumber'] ?? '') ?: null;
+    // Retrieve seller details
+    $sellerFirstName = trim(getPostValue('sellerFirstName'));
+    $sellerLastName = trim(getPostValue('sellerLastName'));
+    $email = trim(getPostValue('email'));
+    $phoneNumber = trim(getPostValue('phoneNumber'));
 
-    $itemName = trim($_POST['itemName'] ?? '');
-    $artistName = trim($_POST['artistName'] ?? '') ?: null;
-    $categoryId = filter_var(
-        $_POST['categoryId'] ?? '',
-        FILTER_VALIDATE_INT
-    );
-    $itemDescription = trim($_POST['itemDescription'] ?? '');
-    $itemProvenance = trim($_POST['itemProvenance'] ?? '') ?: null;
-    $estimatedValue = $_POST['estimatedValue'] ?? '';
-    $estimatedValue = $estimatedValue === '' ? null : $estimatedValue;
+    // Retrieve item details
+    $itemName = trim(getPostValue('itemName'));
+    $artistName = trim(getPostValue('artistName'));
+    $categoryId = getPostId('categoryId');
+    $itemDescription = trim(getPostValue('itemDescription'));
+    $itemProvenance = trim(getPostValue('itemProvenance'));
+    $estimatedValue = getPostValue('estimatedValue');
 
-    $enquiryStatus = "Pending";
+    // Set optional fields to null when empty
+    if ($phoneNumber === '') {
+        $phoneNumber = null;
+    }
 
-    // Basic server-side validation
-    if (
-        $sellerFirstName === '' ||
+    if ($artistName === '') {
+        $artistName = null;
+    }
+
+    if ($itemProvenance === '') {
+        $itemProvenance = null;
+    }
+
+    if ($estimatedValue === '') {
+        $estimatedValue = null;
+    }
+
+    // Validate required fields
+    if ($sellerFirstName === '' ||
         $sellerLastName === '' ||
         $itemName === '' ||
         $itemDescription === '' ||
-        !$categoryId ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL)
-    ) {
+        $email === '') {
+
         exit("Please provide valid enquiry details.");
     }
 
-    if ($estimatedValue !== null &&
-        (!is_numeric($estimatedValue) || $estimatedValue < 0)) {
-        exit("Please provide a valid estimated value.");
+    // Validate email
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        exit("Invalid email address.");
+    }
+
+    // Validate estimated value
+    if ($estimatedValue !== null) {
+
+        if (!is_numeric($estimatedValue) || $estimatedValue < 0) {
+            exit("Please provide a valid estimated value.");
+        }
     }
 
     try {
 
         $pdo->beginTransaction();
 
-        // Insert seller enquiry
-        $sql = "INSERT INTO SellerEnquiry (
-                    categoryId,
-                    sellerFirstName,
-                    sellerLastName,
-                    itemName,
-                    artistName,
-                    itemDescription,
-                    itemProvenance,
-                    estimatedValue,
-                    enquiryStatus
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
+        // Create seller enquiry
+        $enquiryId = createEnquiry(
+            $pdo,
             $categoryId,
             $sellerFirstName,
             $sellerLastName,
@@ -75,45 +78,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $artistName,
             $itemDescription,
             $itemProvenance,
-            $estimatedValue,
-            $enquiryStatus
-        ]);
+            $estimatedValue
+        );
 
-        // Retrieve the generated enquiry ID
-        $enquiryId = $pdo->lastInsertId();
-
-        // Insert associated contact information
-        $sql = "INSERT INTO ContactType (
-                    enquiryId,
-                    email,
-                    phoneNumber
-                ) VALUES (?, ?, ?)";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
+        // Save contact details
+        saveEnquiryContact(
+            $pdo,
             $enquiryId,
             $email,
             $phoneNumber
-        ]);
+        );
 
-        // Commit both insertions
+        // Save database changes
         $pdo->commit();
 
-        // Redirect customer back to the enquiry form
         header("Location: /templates/customer/sellWithUs.html.php?success=1");
         exit;
 
-    } catch (PDOException $e) {
+    } catch (Exception $e) {
 
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
 
-        error_log($e->getMessage());
-
-        echo "Enquiry submission failed.";
+        exit("Enquiry submission failed.");
     }
-
-    exit;
 }
